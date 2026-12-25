@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080e12">
+    <title>SecuraAI — Cybersecurity Assistant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+            <div class="brand">
+                <span class="brand-icon">◈</span>
+                <span class="brand-name">SecuraAI</span>
+            </div>
+
+            <button class="icon-button collapse-button" id="collapse-sidebar" title="Collapse sidebar">
+                <span>‹</span>
+            </button>
+        </div>
+
+        <div class="sidebar-actions">
+            <button class="sidebar-button primary-sidebar-button" id="new-chat">
+                <span class="sidebar-icon">＋</span>
+                <span>New chat</span>
+            </button>
+
+            <button class="sidebar-button" id="search-chats">
+                <span class="sidebar-icon">⌕</span>
+                <span>Search chats</span>
+            </button>
+
+            <div class="search-box" id="search-box">
+                <input type="text" id="history-search" placeholder="Search conversations...">
+            </div>
+
+            <button class="sidebar-button" data-feature="Images">
+                <span class="sidebar-icon">▧</span>
+                <span>Images</span>
+            </button>
+
+            <button class="sidebar-button" data-feature="Projects">
+                <span class="sidebar-icon">▣</span>
+                <span>Projects</span>
+            </button>
+
+            <button class="sidebar-button" data-feature="Code">
+                <span class="sidebar-icon">⌘</span>
+                <span>Code</span>
+            </button>
+
+            <button class="sidebar-button" data-feature="Artifacts">
+                <span class="sidebar-icon">▤</span>
+                <span>Artifacts</span>
+            </button>
+        </div>
+
+        <div class="history-section">
+            <p class="section-label">RECENT</p>
+            <div id="chat-history" class="chat-history">
+                <p class="empty-history">Your conversations will appear here</p>
+            </div>
+        </div>
+
+        <div class="sidebar-bottom">
+            <button class="profile-button" id="profile-button">
+                <div class="profile-avatar">P</div>
+                <div class="profile-details">
+                    <span class="profile-name">Personal workspace</span>
+                    <span class="profile-status">Local environment</span>
+                </div>
+                <span class="profile-menu">•••</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-workspace">
+
+        <canvas id="network-bg"></canvas>
+        <div class="ambient-glow"></div>
+
+        <header class="workspace-header">
+            <button class="icon-button open-sidebar-button" id="open-sidebar" title="Open sidebar">
+                ☰
+            </button>
+
+            <div class="model-selector">
+                <span class="model-indicator"></span>
+                <span>SecuraAI</span>
+                <span class="model-label">Preview</span>
+                <span class="dropdown-arrow">⌄</span>
+            </div>
+        </header>
+
+        <div class="workspace-content" id="workspace-content">
+
+            <!-- HOME LAYOUT -->
+            <div class="home-layout" id="home-layout">
+
+                <section class="welcome-screen" id="welcome-screen">
+
+                    <div class="welcome-badge">
+                        <span class="badge-dot"></span>
+                        YOUR CYBERSECURITY COMPANION
+                    </div>
+
+                    <h1 class="welcome-heading signal-heading"
+                        aria-label="Think Like an Attacker Defend Like an Expert">
+                        <span id="type-line-one" data-text="Think Like an Attacker"></span>
+                        <span id="type-line-two" data-text="Defend Like an Expert"></span>
+                    </h1>
+
+                    <p class="welcome-description">
+                        Explore cybersecurity, master ethical hacking, and turn curiosity into technical expertise
+                    </p>
+
+                    <div class="suggestion-area">
+                        <div class="suggestion-grid">
+
+                            <button class="suggestion-card"
+                                data-prompt="Explain Nmap scanning and its most useful commands">
+                                <span class="suggestion-icon">⌕</span>
+                                <strong>Network scanning</strong>
+                            </button>
+
+                            <button class="suggestion-card"
+                                data-prompt="Teach me web application security using practical examples">
+                                <span class="suggestion-icon">⌘</span>
+                                <strong>Web security</strong>
+                            </button>
+
+                            <button class="suggestion-card"
+                                data-prompt="Explain how Burp Suite works and guide me through a beginner lab">
+                                <span class="suggestion-icon">⌁</span>
+                                <strong>Burp Suite</strong>
+                            </button>
+
+                            <button class="suggestion-card"
+                                data-prompt="Give me a beginner-friendly ethical hacking challenge">
+                                <span class="suggestion-icon">⌬</span>
+                                <strong>CTF challenges</strong>
+                            </button>
+
+                        </div>
+                    </div>
+                </section>
+
+                <!-- MESSAGE COMPOSER -->
+                <div class="composer-area" id="composer-area">
+
+                    <form class="chat-form" id="chat-form">
+
+                        <textarea
+                            id="user-input"
+                            placeholder="Ask SecuraAI anything about cybersecurity..."
+                            rows="1"
+                            maxlength="10000"
+                        ></textarea>
+
+                        <div class="composer-bottom">
+
+                            <div class="composer-tools">
+
+                                <div class="composer-plus-wrapper">
+
+                                    <button type="button"
+                                        class="composer-tool"
+                                        id="attach-button"
+                                        title="Open tools menu"
+                                        aria-expanded="false">
+                                        +
+                                    </button>
+
+                                    <div class="composer-menu" id="composer-menu">
+
+                                        <button type="button" data-tool="Upload files">
+                                            <span>↥</span><span>Upload files</span>
+                                        </button>
+
+                                        <button type="button" data-tool="Add photos">
+                                            <span>▧</span><span>Add photos</span>
+                                        </button>
+
+                                        <button type="button" data-tool="Take screenshot">
+                                            <span>▣</span><span>Take screenshot</span>
+                                        </button>
+
+                                        <div class="menu-divider"></div>
+
+                                        <button type="button" data-tool="Search the web">
+                                            <span>⌕</span><span>Search the web</span>
+                                        </button>
+
+                                        <button type="button" data-tool="Deep research">
+                                            <span>⌘</span><span>Deep research</span>
+                                        </button>
+
+                                        <button type="button" data-tool="Study and learn">
+                                            <span>▤</span><span>Study and learn</span>
+                                        </button>
+
+                                        <div class="menu-divider"></div>
+
+                                        <button type="button" data-tool="Create an image">
+                                            <span>▧</span><span>Create an image</span>
+                                        </button>
+
+                                        <button type="button" data-tool="Code">
+                                            <span>&lt;/&gt;</span><span>Code</span>
+                                        </button>
+
+                                        <button type="button" data-tool="Connect apps">
+                                            <span>⊞</span><span>Connect apps</span>
+                                        </button>
+
+                                    </div>
+                                </div>
+
+                                <span class="composer-hint">
+                                    Learn responsibly. Test only authorized systems.
+                                </span>
+
+                            </div>
+
+                            <button type="submit"
+                                class="send-button"
+                                id="send-button"
+                                disabled
+                                title="Send message">
+                                ↑
+                            </button>
+
+                        </div>
+                    </form>
+
+                    <input type="file" id="file-input" hidden multiple>
+
+                    <p class="disclaimer">
+                        SecuraAI can make mistakes. Verify important security information.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- CHAT MESSAGES -->
+            <section class="conversation" id="conversation"></section>
+
+        </div>
+    </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
