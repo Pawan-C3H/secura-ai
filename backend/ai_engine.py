@@ -6,7 +6,7 @@ import urllib.error
 
 
 OLLAMA_API = "http://127.0.0.1:11434/api/chat"
-MODEL_NAME = "qwen2.5:7b"
+MODEL_NAME = "qwen2.5:14b"
 
 
 

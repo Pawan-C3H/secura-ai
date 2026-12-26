@@ -62,7 +62,7 @@ async def application_info():
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=5000)
+    content: str = Field(min_length=1, max_length=20000)
 
 
 class ChatRequest(BaseModel):
