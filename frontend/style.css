@@ -1217,3 +1217,131 @@ button {
         scroll-behavior: auto !important;
     }
 }
+
+/* MARKDOWN RESPONSE FORMATTING */
+
+.message-content h1,
+.message-content h2,
+.message-content h3,
+.message-content h4 {
+    color: #f1f5f3;
+    font-family: "Space Grotesk", sans-serif;
+    margin: 20px 0 10px;
+    line-height: 1.4;
+}
+
+.message-content h1 {
+    font-size: 1.5rem;
+}
+
+.message-content h2 {
+    font-size: 1.3rem;
+}
+
+.message-content h3 {
+    font-size: 1.1rem;
+}
+
+.message-content p {
+    line-height: 1.75;
+    margin: 10px 0;
+}
+
+.message-content strong {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.message-content ul,
+.message-content ol {
+    padding-left: 25px;
+    margin: 12px 0;
+}
+
+.message-content li {
+    margin: 7px 0;
+    line-height: 1.65;
+}
+
+.message-content blockquote {
+    border-left: 3px solid #35c98b;
+    padding: 8px 15px;
+    margin: 15px 0;
+    color: #aab8b1;
+    background: rgba(53, 201, 139, 0.06);
+    border-radius: 0 6px 6px 0;
+}
+
+.message-content a {
+    color: #45d69a;
+    text-decoration: underline;
+}
+
+.message-content :not(pre) > code {
+    background: rgba(53, 201, 139, 0.12);
+    color: #63e6ad;
+    padding: 3px 6px;
+    border-radius: 5px;
+    font-family: Consolas, monospace;
+    font-size: 0.9em;
+}
+
+/* CODE BLOCKS */
+
+.code-block-wrapper {
+    margin: 16px 0;
+    border: 1px solid rgba(53, 201, 139, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #101713;
+}
+
+.code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    background: #18221c;
+    border-bottom: 1px solid rgba(53, 201, 139, 0.15);
+}
+
+.code-language {
+    color: #8da99a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.copy-code-button {
+    background: transparent;
+    border: 1px solid #354c3e;
+    color: #a8c7b4;
+    border-radius: 5px;
+    padding: 5px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.copy-code-button:hover {
+    background: rgba(53, 201, 139, 0.12);
+    border-color: #35c98b;
+    color: #63e6ad;
+}
+
+.code-block-wrapper pre {
+    margin: 0;
+    padding: 16px;
+    overflow-x: auto;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+}
+
+.code-block-wrapper pre code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    background: transparent;
+    padding: 0;
+}

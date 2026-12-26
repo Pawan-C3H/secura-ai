@@ -545,6 +545,7 @@ historySearch.addEventListener("input", () => {
 
 /* MESSAGE RENDERING */
 
+
 function addMessageToScreen(role, text) {
     const message = document.createElement("div");
     message.className = `message ${role}`;
@@ -555,17 +556,81 @@ function addMessageToScreen(role, text) {
 
     const content = document.createElement("div");
     content.className = "message-content";
-    content.textContent = text;
+
+    if (role === "user") {
+        // User messages remain plain text.
+        content.textContent = text;
+    } else {
+        // Safely render Markdown in AI responses.
+        const markdownHTML = marked.parse(text);
+
+        content.innerHTML = DOMPurify.sanitize(markdownHTML);
+
+        // Add syntax highlighting and copy buttons.
+        const codeBlocks = content.querySelectorAll("pre code");
+
+        codeBlocks.forEach(code => {
+            const pre = code.parentElement;
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "code-block-wrapper";
+
+            const header = document.createElement("div");
+            header.className = "code-block-header";
+
+            const language = document.createElement("span");
+            language.className = "code-language";
+
+            const match = code.className.match(/language-(\w+)/);
+            language.textContent = match ? match[1].toUpperCase() : "CODE";
+
+            const copyButton = document.createElement("button");
+            copyButton.className = "copy-code-button";
+            copyButton.type = "button";
+            copyButton.textContent = "Copy";
+
+            copyButton.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(code.textContent);
+                    copyButton.textContent = "Copied";
+                    showToast("Code copied to clipboard.");
+
+                    setTimeout(() => {
+                        copyButton.textContent = "Copy";
+                    }, 2000);
+                } catch (error) {
+                    console.error("Clipboard error:", error);
+                    showToast("Unable to copy code.");
+                }
+            });
+
+            header.appendChild(language);
+            header.appendChild(copyButton);
+
+            wrapper.appendChild(header);
+
+            const parent = pre.parentNode;
+            parent.replaceChild(wrapper, pre);
+            
+            wrapper.appendChild(pre);
+
+            
+
+            if (window.hljs) {
+                hljs.highlightElement(code);
+            }
+        });
+    }
 
     message.appendChild(label);
     message.appendChild(content);
 
     conversation.appendChild(message);
-
     conversation.scrollTop = conversation.scrollHeight;
 
     return message;
 }
+
 
 
 
