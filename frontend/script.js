@@ -517,78 +517,45 @@ function addMessageToScreen(role, text) {
 }
 
 
-/* DEMO AI RESPONSE */
 
-function generateDemoResponse(message) {
-    const text = message.toLowerCase();
+/* REAL AI RESPONSE */
 
-    if (text.includes("nmap")) {
-        return `Nmap is a network discovery and security auditing tool
+async function generateAIResponse(message) {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/chat",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message
+                })
+            }
+        );
 
-A few useful commands:
+        const data = await response.json();
 
-1. nmap -sn 192.168.1.0/24
-   Discovers active hosts on your local network
+        if (!response.ok) {
+            throw new Error(data.detail || "Backend request failed");
+        }
 
-2. nmap -sV 192.168.1.10
-   Attempts to identify service versions
+        if (data.status !== "success") {
+            throw new Error(data.response || "AI response failed");
+        }
 
-3. nmap -sC 192.168.1.10
-   Runs default NSE scripts
+        return data.response;
 
-4. nmap -p- 192.168.1.10
-   Scans all TCP ports
+    } catch (error) {
+        console.error("SecuraAI API Error:", error);
 
-Only scan systems you own or have explicit permission to test
-
-This is a demonstration response. Real AI integration has not been connected yet`;
+        throw new Error(
+            "Unable to connect to SecuraAI. Check that FastAPI and Ollama are running."
+        );
     }
-
-    if (text.includes("burp")) {
-        return `Burp Suite is a web application security testing platform
-
-Start by understanding these components:
-
-1. Proxy — Intercept and inspect HTTP traffic
-2. Repeater — Modify and resend requests
-3. Intruder — Automate customized request testing
-4. Decoder — Encode and decode data
-5. HTTP history — Review captured requests
-
-For practice, use authorized PortSwigger Web Security Academy labs
-
-This is a demonstration response. Real AI integration has not been connected yet`;
-    }
-
-    if (text.includes("xss")) {
-        return `Cross-Site Scripting (XSS) is a web security vulnerability where an application allows untrusted input to execute as script in another user's browser
-
-Common categories:
-
-1. Reflected XSS
-2. Stored XSS
-3. DOM-based XSS
-
-Defensive measures include:
-
-- Context-aware output encoding
-- Safe DOM APIs
-- Input validation
-- Content Security Policy
-
-Practice only in your own applications or authorized labs
-
-This is a demonstration response. Real AI integration has not been connected yet`;
-    }
-
-    return `I received your question:
-
-"${message}"
-
-SecuraAI's interface is working, but its real AI engine has not been connected yet
-
-The next development stage is to connect the FastAPI backend to a local Ollama model. That will allow SecuraAI to generate real responses instead of these demonstration messages`;
 }
+
 
 
 /* SEND MESSAGE */
@@ -600,7 +567,6 @@ async function sendMessage(text) {
 
     welcomeScreen.style.display = "none";
     mainWorkspace.classList.add("chat-active");
-
     conversation.classList.add("active");
 
     const userMessage = {
@@ -631,22 +597,36 @@ async function sendMessage(text) {
     conversation.appendChild(loadingMessage);
     conversation.scrollTop = conversation.scrollHeight;
 
-    await sleep(900);
+    try {
+        const responseText = await generateAIResponse(messageText);
 
-    loadingMessage.remove();
+        loadingMessage.remove();
 
-    const responseText = generateDemoResponse(messageText);
+        const assistantMessage = {
+            role: "assistant",
+            text: responseText
+        };
 
-    const assistantMessage = {
-        role: "assistant",
-        text: responseText
-    };
+        currentConversation.push(assistantMessage);
+        addMessageToScreen("assistant", responseText);
 
-    currentConversation.push(assistantMessage);
-    addMessageToScreen("assistant", responseText);
+        saveCurrentConversation();
 
-    saveCurrentConversation();
+    } catch (error) {
+        loadingMessage.remove();
+
+        addMessageToScreen(
+            "assistant",
+            `ERROR: ${error.message}`
+        );
+
+        showToast("AI connection failed. Check the backend.");
+    } finally {
+        sendButton.disabled = !userInput.value.trim();
+        userInput.focus();
+    }
 }
+
 
 
 /* FORM SUBMISSION */
