@@ -294,14 +294,41 @@ window.addEventListener("resize", () => {
 });
 
 
+
 /* CHAT STATE */
 
-let conversations = [];
+const STORAGE_KEY = "securaAI_conversations";
+
+function loadSavedConversations() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) return [];
+
+        const parsed = JSON.parse(saved);
+
+        if (!Array.isArray(parsed)) return [];
+
+        return parsed.filter(chat =>
+            chat &&
+            typeof chat.id === "number" &&
+            typeof chat.title === "string" &&
+            Array.isArray(chat.messages)
+        );
+
+    } catch (error) {
+        console.error("Unable to load saved conversations:", error);
+        return [];
+    }
+}
+
+let conversations = loadSavedConversations();
 let currentConversation = [];
 let currentConversationId = null;
 
-
 /* SAVE OR UPDATE CURRENT CHAT */
+
+
 
 function saveCurrentConversation() {
     if (currentConversation.length === 0) return;
@@ -330,8 +357,19 @@ function saveCurrentConversation() {
         conversations.unshift(chatData);
     }
 
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(conversations)
+        );
+    } catch (error) {
+        console.error("Unable to save conversations:", error);
+        showToast("Unable to save chat history in this browser.");
+    }
+
     renderChatHistory(historySearch.value);
 }
+
 
 
 /* NEW CHAT */
@@ -420,12 +458,24 @@ function renderChatHistory(filter = "") {
 
 /* DELETE CHAT */
 
+
 function deleteConversation(id) {
     const chatToDelete = conversations.find(item => item.id === id);
 
     if (!chatToDelete) return;
 
     conversations = conversations.filter(item => item.id !== id);
+
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(conversations)
+        );
+    } catch (error) {
+        console.error("Unable to update saved conversations:", error);
+        showToast("Unable to update saved chat history.");
+        return;
+    }
 
     if (currentConversationId === id) {
         currentConversation = [];
@@ -447,6 +497,7 @@ function deleteConversation(id) {
 
     showToast("Conversation deleted");
 }
+
 
 
 /* LOAD CHAT */
