@@ -1,3 +1,6 @@
+
+from typing import Literal
+
 from pydantic import BaseModel, Field
 from ai_engine import generate_response
 
@@ -5,11 +8,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timezone
 
+
 app = FastAPI(
     title="SecuraAI API",
     description="Backend API for the SecuraAI cybersecurity assistant.",
     version="1.0.0"
 )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -53,8 +58,19 @@ async def application_info():
             "CTF assistance"
         ]
     }
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=5000)
+
+
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=5000)
+    history: list[ChatMessage] = Field(
+        default_factory=list,
+        max_length=20
+    )
 
 
 @app.post("/api/chat")
@@ -67,7 +83,12 @@ async def chat(request: ChatRequest):
             "response": "Please enter a message."
         }
 
-    result = await generate_response(prompt)
+    history = [
+        message.model_dump()
+        for message in request.history
+    ]
+
+    result = await generate_response(prompt, history)
 
     return {
         "status": result["status"],

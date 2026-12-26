@@ -34,13 +34,26 @@ Rules:
 """
 
 
-def _generate_response(prompt: str) -> dict:
+def _generate_response(prompt: str, history: list = None) -> dict:
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT}
+    ]
+
+    if history:
+        for item in history[-20:]:
+            messages.append({
+                "role": item["role"],
+                "content": item["content"]
+            })
+
+    messages.append({
+        "role": "user",
+        "content": prompt
+    })
+
     payload = {
         "model": MODEL_NAME,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": prompt}
-        ],
+        "messages": messages,
         "stream": False
     }
 
@@ -78,5 +91,9 @@ def _generate_response(prompt: str) -> dict:
         }
 
 
-async def generate_response(prompt: str) -> dict:
-    return await asyncio.to_thread(_generate_response, prompt)
+async def generate_response(prompt: str, history: list = None) -> dict:
+    return await asyncio.to_thread(
+        _generate_response,
+        prompt,
+        history
+    )

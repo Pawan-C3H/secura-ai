@@ -520,7 +520,8 @@ function addMessageToScreen(role, text) {
 
 /* REAL AI RESPONSE */
 
-async function generateAIResponse(message) {
+
+async function generateAIResponse(message, history = []) {
     try {
         const response = await fetch(
             "http://127.0.0.1:8000/api/chat",
@@ -530,7 +531,8 @@ async function generateAIResponse(message) {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    message: message
+                    message: message,
+                    history: history
                 })
             }
         );
@@ -558,6 +560,7 @@ async function generateAIResponse(message) {
 
 
 
+
 /* SEND MESSAGE */
 
 async function sendMessage(text) {
@@ -576,6 +579,15 @@ async function sendMessage(text) {
 
     currentConversation.push(userMessage);
     addMessageToScreen("user", messageText);
+
+    // Prepare previous messages for the AI.
+    const history = currentConversation
+        .slice(0, -1)
+        .slice(-20)
+        .map(message => ({
+            role: message.role,
+            content: message.text
+        }));
 
     userInput.value = "";
     resizeInput();
@@ -598,7 +610,10 @@ async function sendMessage(text) {
     conversation.scrollTop = conversation.scrollHeight;
 
     try {
-        const responseText = await generateAIResponse(messageText);
+        const responseText = await generateAIResponse(
+            messageText,
+            history
+        );
 
         loadingMessage.remove();
 
@@ -626,6 +641,7 @@ async function sendMessage(text) {
         userInput.focus();
     }
 }
+
 
 
 
