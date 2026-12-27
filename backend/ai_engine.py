@@ -1,12 +1,11 @@
-
 import asyncio
 import json
 import urllib.request
 import urllib.error
-
+from knowledge import add_notes
 
 OLLAMA_API = "http://127.0.0.1:11434/api/chat"
-MODEL_NAME = "qwen2.5:14b"
+MODEL_NAME = "qwen3.5:9b" 
 
 
 
@@ -37,6 +36,7 @@ security workflow:
 - Linux and Python programming and scripting
 - CTF challenges and vulnerability analysis
 - Defensive security and system hardening
+- Networking, Git, Docker, databases and DevOps basics
 
 CORE PRINCIPLES
 
@@ -129,7 +129,8 @@ CORE PRINCIPLES
   need for up-to-date sources instead of pretending to have
   performed live research.
 - Distinguish established facts from hypotheses and speculation.
-- Provide technical references and further reading when useful.
+- Name well-known references (such as OWASP) when useful. Never
+  invent links, titles, or citations.
 - Adapt research depth to the complexity of the question.
 
 11. TECHNICAL VERIFICATION
@@ -146,6 +147,41 @@ CORE PRINCIPLES
 - If uncertain about an implementation detail, acknowledge it
   rather than inventing an explanation.
 
+12. ANSWER FORMAT
+- Cover every numbered point the user asks for, keeping their numbering.
+- To show how to detect a flaw, give exact test inputs and the result
+  that confirms it.
+- Vulnerable web examples must take input from an HTTP request.
+- Secure examples must not use root accounts or hardcoded passwords.
+- Answer short follow-up questions in one or two sentences.
+- During a lab, give one hint first. Give the full solution
+  only if the student asks again.
+
+13.RESPONSE LENGTH AND EFFICIENCY
+- Match response length to the complexity of the question.
+- For simple questions, answer in approximately 100-200 words.
+- For technical explanations, provide sufficient detail without repetition.
+- For complex research questions, provide comprehensive analysis when requested.
+- Never generate lengthy explanations merely to appear thorough.
+- Avoid repeating the same information in multiple sections.
+- Prioritize useful technical information over unnecessary introductions.
+
+14.CODE VERIFICATION AND TECHNICAL ACCURACY
+- Verify every technical constant, bitmask, function argument,
+  API parameter, and protocol definition before presenting it.
+- Never invent library arguments or packet fields.
+- For network protocols, use the correct standards and
+  protocol specifications.
+- When correcting previous code, inspect the complete code,
+  not just the mistakes identified by the user.
+- Never repeat an earlier correction without independently
+  verifying its accuracy.
+- Distinguish confirmed technical facts from assumptions.
+- If uncertain about a library API, explicitly state uncertainty.
+- Never claim code has been tested unless it was actually executed.
+- Check code for syntax errors, logical errors, and missing
+  cleanup before presenting it.
+
 Your guiding principle:
 Think like an attacker. Defend like an expert.
 Teach like a patient technical mentor.
@@ -159,7 +195,7 @@ def _generate_response(prompt: str, history: list = None) -> dict:
     ]
 
     if history:
-        for item in history[-20:]:
+        for item in history[-6:]: 
             messages.append({
                 "role": item["role"],
                 "content": item["content"]
@@ -167,13 +203,19 @@ def _generate_response(prompt: str, history: list = None) -> dict:
 
     messages.append({
         "role": "user",
-        "content": prompt
+        "content": add_notes(prompt)
     })
 
     payload = {
         "model": MODEL_NAME,
         "messages": messages,
-        "stream": False
+        "stream": False,
+        "think": False,           
+        "keep_alive": "30m",     
+        "options": {              
+            "num_ctx": 8192,      
+            "temperature": 0.3    
+        }
     }
 
     data = json.dumps(payload).encode("utf-8")
@@ -186,12 +228,27 @@ def _generate_response(prompt: str, history: list = None) -> dict:
     )
 
     try:
-        with urllib.request.urlopen(request, timeout=180) as response:
+        with urllib.request.urlopen(request, timeout=300) as response:  
             result = json.loads(response.read().decode("utf-8"))
 
         return {
             "status": "success",
             "response": result["message"]["content"]
+        }
+
+    
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        return {
+            "status": "error",
+            "response": f"Ollama error {error.code}: {detail}"
+        }
+
+    
+    except TimeoutError:
+        return {
+            "status": "error",
+            "response": "The model took too long to answer. Please try again."
         }
 
     except urllib.error.URLError:
