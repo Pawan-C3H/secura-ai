@@ -195,7 +195,7 @@ def _generate_response(prompt: str, history: list = None) -> dict:
     ]
 
     if history:
-        for item in history[-6:]: 
+        for item in history[-6:]:
             messages.append({
                 "role": item["role"],
                 "content": item["content"]
@@ -210,11 +210,12 @@ def _generate_response(prompt: str, history: list = None) -> dict:
         "model": MODEL_NAME,
         "messages": messages,
         "stream": False,
-        "think": False,           
-        "keep_alive": "30m",     
-        "options": {              
-            "num_ctx": 8192,      
-            "temperature": 0.3    
+        "think": False,
+        "keep_alive": "30m",
+        "options": {
+            "num_ctx": 16384,
+            "num_predict":6144,
+            "temperature": 0.3
         }
     }
 
@@ -228,15 +229,22 @@ def _generate_response(prompt: str, history: list = None) -> dict:
     )
 
     try:
-        with urllib.request.urlopen(request, timeout=300) as response:  
+        with urllib.request.urlopen(request, timeout=300) as response:
             result = json.loads(response.read().decode("utf-8"))
+
+        print("\n========== OLLAMA DIAGNOSTICS ==========")
+        print("DONE:", result.get("done"))
+        print("DONE REASON:", result.get("done_reason"))
+        print("GENERATED TOKENS:", result.get("eval_count"))
+        print("PROMPT TOKENS:", result.get("prompt_eval_count"))
+        print("EVALUATION DURATION:", result.get("eval_duration"))
+        print("========================================\n")
 
         return {
             "status": "success",
             "response": result["message"]["content"]
         }
 
-    
     except urllib.error.HTTPError as error:
         detail = error.read().decode("utf-8", errors="replace")
         return {
@@ -244,7 +252,6 @@ def _generate_response(prompt: str, history: list = None) -> dict:
             "response": f"Ollama error {error.code}: {detail}"
         }
 
-    
     except TimeoutError:
         return {
             "status": "error",
@@ -265,7 +272,6 @@ def _generate_response(prompt: str, history: list = None) -> dict:
             "status": "error",
             "response": "Ollama returned an unexpected response."
         }
-
 
 async def generate_response(prompt: str, history: list = None) -> dict:
     return await asyncio.to_thread(
