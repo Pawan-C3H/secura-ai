@@ -2,7 +2,7 @@
 from typing import Literal
 
 from pydantic import BaseModel, Field
-from ai_engine import generate_response
+from ai_engine import MODEL_NAME, generate_response, ollama_status
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -58,6 +58,11 @@ async def application_info():
             "CTF assistance"
         ]
     }
+
+
+@app.get("/api/model")
+async def model_info():
+    return {"model": MODEL_NAME, "status": await ollama_status()}
 
 
 class ChatMessage(BaseModel):

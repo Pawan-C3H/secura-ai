@@ -1427,3 +1427,5 @@ body.light .chat-form{box-shadow:0 10px 30px rgba(8,60,40,.08)}
     padding-left: 20px;
     padding-right: 20px;
 }
+.history-row.active .history-item{color:var(--green);background:var(--soft)}
+.ollama em.off{color:#e5484d}

@@ -279,3 +279,23 @@ async def generate_response(prompt: str, history: list = None) -> dict:
         prompt,
         history
     )
+
+
+def _ollama_status() -> str:
+    """Return "ready", "model_missing" or "offline"."""
+    tags_url = OLLAMA_API.replace("/api/chat", "/api/tags")
+
+    try:
+        with urllib.request.urlopen(tags_url, timeout=3) as response:
+            models = json.loads(response.read().decode("utf-8")).get("models", [])
+    except (OSError, ValueError):
+        return "offline"
+
+    wanted = MODEL_NAME if ":" in MODEL_NAME else f"{MODEL_NAME}:latest"
+    found = any(model.get("name") == wanted for model in models)
+
+    return "ready" if found else "model_missing"
+
+
+async def ollama_status() -> str:
+    return await asyncio.to_thread(_ollama_status)
