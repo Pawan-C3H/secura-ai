@@ -881,3 +881,9 @@ document.getElementById("profile-button").addEventListener("click", () => {
 
 renderChatHistory();
 userInput.focus();
+// Scroll the chat from the top bar and beside the input box
+mainWorkspace.addEventListener("wheel", (event) => {
+    if (event.ctrlKey || event.target.closest(".conversation, .composer-menu")) return;
+    if (event.target === userInput && userInput.scrollHeight > userInput.clientHeight) return;
+    conversation.scrollTop += event.deltaY;
+}, { passive: true });

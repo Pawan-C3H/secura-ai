@@ -1411,3 +1411,19 @@ body.light .chat-form{box-shadow:0 10px 30px rgba(8,60,40,.08)}
 @media(max-width:750px){.sidebar{margin:0;height:100%}.workspace-header{margin:8px;padding:0 8px}.model-selector{font-size:13px}}
 @media(max-height:760px) and (min-width:751px){.brand-icon svg{width:34px;height:38px}.brand-name{font-size:24px}.brand-name small,.ollama{display:none}.sidebar-button{min-height:36px}.welcome-heading{font-size:40px}}
 .composer-tool{color:var(--muted)}.history-item:hover{color:var(--green)}
+/* Scroll across the full width during a chat */
+.main-workspace.chat-active .workspace-content {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.main-workspace.chat-active .conversation {
+    max-width: none;
+    padding-left: max(20px, calc((100% - 780px) / 2));
+    padding-right: max(20px, calc((100% - 780px) / 2));
+}
+
+.main-workspace.chat-active .home-layout {
+    padding-left: 20px;
+    padding-right: 20px;
+}
