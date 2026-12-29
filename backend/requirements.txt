@@ -29,3 +29,4 @@ EbookLib
 striprtf
 Pillow
 ddgs
+playwright
