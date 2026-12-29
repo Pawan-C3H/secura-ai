@@ -1,4 +1,5 @@
 
+import re
 from pathlib import Path
 
 NOTES_DIR = Path(__file__).parent / "knowledge"
@@ -7,11 +8,11 @@ MAX_CHARS = 7000
 TOPIC_KEYWORDS = {
     "tcp": [
         "tcp", "three-way handshake", "syn", "syn-ack",
-        "acknowledgment", "rst", "reset", "tcp flags",
+        "acknowledgment", "rst", "tcp flags",
         "sequence number", "port scanning",
     ],
     "scapy": [
-        "scapy", "sr1", "sr", "send", "packet crafting",
+        "scapy", "sr1", "sr", "packet crafting",
         "packet sniffing",
     ],
 }
@@ -22,7 +23,7 @@ def add_notes(prompt: str) -> str:
     selected_files = set()
 
     for filename, keywords in TOPIC_KEYWORDS.items():
-        if any(keyword in prompt_lower for keyword in keywords):
+        if any(re.search(rf"\b{re.escape(word)}s?\b", prompt_lower) for word in keywords):
             selected_files.add(filename)
 
     notes = []

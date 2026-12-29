@@ -191,6 +191,9 @@
 
                     <form class="chat-form" id="chat-form">
 
+                        <button type="button" class="file-chip" id="file-chip" title="Remove file" hidden></button>
+                        <button type="button" class="file-chip" id="mode-chip" title="Turn off mode" hidden></button>
+
                         <textarea
                             id="user-input"
                             placeholder="Ask SecuraAI anything about cybersecurity..."
@@ -274,7 +277,7 @@
                         </div>
                     </form>
 
-                    <input type="file" id="file-input" hidden multiple>
+                    <input type="file" id="file-input" hidden>
 
                     <p class="disclaimer">
                         SecuraAI can make mistakes. Verify important security information.

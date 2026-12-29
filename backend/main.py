@@ -4,9 +4,15 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from ai_engine import MODEL_NAME, generate_response, ollama_status
 
-from fastapi import FastAPI
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timezone
+import asyncio
+import logging
+from file_processor import process_file, MAX_FILE_SIZE
+
+MAX_TEXT = 40_000        # longest message or history item
+MAX_FILE_CHARS = 15_000  # how much of a file the model gets
 
 
 app = FastAPI(
@@ -67,11 +73,13 @@ async def model_info():
 
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=20000)
+    content: str = Field(min_length=1, max_length=MAX_TEXT)
 
 
 class ChatRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=5000)
+    message: str = Field(min_length=1, max_length=MAX_TEXT)
+    mode: Literal["study", "code"] | None = None
+    images: list[str] = Field(default_factory=list, max_length=1)
     history: list[ChatMessage] = Field(
         default_factory=list,
         max_length=20
@@ -93,10 +101,34 @@ async def chat(request: ChatRequest):
         for message in request.history
     ]
 
-    result = await generate_response(prompt, history)
+    result = await generate_response(prompt, history, request.mode, request.images)
 
     return {
         "status": result["status"],
         "message": prompt,
         "response": result["response"]
+    }
+
+
+@app.post("/api/upload")
+async def upload_file(file: UploadFile = File(...)):
+    data = await file.read(MAX_FILE_SIZE + 1)
+
+    try:
+        result = await asyncio.to_thread(process_file, file.filename, data)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception:
+        logging.exception("Could not process %s", file.filename)
+        raise HTTPException(status_code=400, detail="Could not read this file.")
+
+    text = result["content"].strip()
+
+    if not text:
+        raise HTTPException(status_code=400, detail="No readable text in this file.")
+
+    return {
+        "filename": result["filename"],
+        "content": text[:MAX_FILE_CHARS],
+        "truncated": len(text) > MAX_FILE_CHARS
     }

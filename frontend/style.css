@@ -1431,3 +1431,4 @@ body.light .chat-form{box-shadow:0 10px 30px rgba(8,60,40,.08)}
 }
 .history-row.active .history-item{color:var(--green);background:var(--soft)}
 .ollama em.off{color:#e5484d}
+.file-chip{margin-bottom:8px;padding:5px 10px;border:1px solid var(--border);border-radius:8px;background:var(--soft);color:var(--text);font-size:12px;cursor:pointer}

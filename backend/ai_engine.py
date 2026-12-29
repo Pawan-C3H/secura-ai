@@ -189,9 +189,15 @@ Teach like a patient technical mentor.
 
 
 
-def _generate_response(prompt: str, history: list = None) -> dict:
+MODE_PROMPTS = {
+    "study": "\nSTUDY MODE: teach one step at a time, then ask one question to check understanding.",
+    "code": "\nCODE MODE: give working, commented code in fenced blocks with a short explanation.",
+}
+
+
+def _generate_response(prompt: str, history: list = None, mode: str = None, images: list = None) -> dict:
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT}
+        {"role": "system", "content": SYSTEM_PROMPT + MODE_PROMPTS.get(mode, "")}
     ]
 
     if history:
@@ -201,10 +207,10 @@ def _generate_response(prompt: str, history: list = None) -> dict:
                 "content": item["content"]
             })
 
-    messages.append({
-        "role": "user",
-        "content": add_notes(prompt)
-    })
+    user_message = {"role": "user", "content": add_notes(prompt)}
+    if images:
+        user_message["images"] = images
+    messages.append(user_message)
 
     payload = {
         "model": MODEL_NAME,
@@ -273,11 +279,13 @@ def _generate_response(prompt: str, history: list = None) -> dict:
             "response": "Ollama returned an unexpected response."
         }
 
-async def generate_response(prompt: str, history: list = None) -> dict:
+async def generate_response(prompt: str, history: list = None, mode: str = None, images: list = None) -> dict:
     return await asyncio.to_thread(
         _generate_response,
         prompt,
-        history
+        history,
+        mode,
+        images
     )
 
 

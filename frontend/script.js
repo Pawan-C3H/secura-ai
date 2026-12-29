@@ -24,6 +24,56 @@ const attachButton = document.getElementById("attach-button");
 const composerMenu = document.getElementById("composer-menu");
 const fileInput = document.getElementById("file-input");
 
+const fileChip = document.getElementById("file-chip");
+let pendingFile = null;
+
+function setPendingFile(file) {
+    pendingFile = file;
+    fileChip.hidden = !file;
+    fileChip.textContent = file ? `📎 ${file.name}  ×` : "";
+}
+
+fileChip.addEventListener("click", () => setPendingFile(null));
+
+const modeChip = document.getElementById("mode-chip");
+let mode = null;
+
+function setMode(value) {
+    mode = value;
+    modeChip.hidden = !value;
+    modeChip.textContent = value ? `${value === "study" ? "Study and learn" : "Code"}  ×` : "";
+}
+
+modeChip.addEventListener("click", () => setMode(null));
+
+function toJpeg(source, width, height) {
+    const scale = Math.min(1, 1600 / Math.max(width, height));
+    const picture = document.createElement("canvas");
+    picture.width = width * scale;
+    picture.height = height * scale;
+    picture.getContext("2d").drawImage(source, 0, 0, picture.width, picture.height);
+    return picture.toDataURL("image/jpeg", 0.85).split(",")[1];
+}
+
+async function takeScreenshot() {
+    let stream;
+    try {
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        const video = document.createElement("video");
+        video.muted = true;
+        video.srcObject = stream;
+        await video.play();
+        await sleep(300);
+        setPendingFile({ name: "screenshot.jpg", image: toJpeg(video, video.videoWidth, video.videoHeight) });
+        showToast("Screenshot attached. Type your question.");
+    } catch (error) {
+        console.error(error);
+        showToast("Screenshot cancelled or not supported.");
+    } finally {
+        stream?.getTracks().forEach(track => track.stop());
+    }
+}
+
 
 /* HELPERS */
 
@@ -359,6 +409,8 @@ function showTyping() {
 function startNewChat() {
     currentConversation = [];
     currentConversationId = null;
+    setPendingFile(null);
+    setMode(null);
     conversation.innerHTML = "";
     showChatScreen(false);
     userInput.value = "";
@@ -606,7 +658,7 @@ function addMessageToScreen(role, text) {
 /* REAL AI RESPONSE */
 
 
-async function generateAIResponse(message, history = []) {
+async function generateAIResponse(message, history = [], extra = {}) {
     try {
         const response = await fetch(
             "http://127.0.0.1:8000/api/chat",
@@ -617,15 +669,16 @@ async function generateAIResponse(message, history = []) {
                 },
                 body: JSON.stringify({
                     message: message,
-                    history: history
+                    history: history,
+                    ...extra
                 })
             }
         );
 
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
-            throw new Error(data.detail || "Backend request failed");
+            throw new Error(`Backend error ${response.status}: ${JSON.stringify(data.detail) || "see the server terminal"}`);
         }
 
         if (data.status !== "success") {
@@ -637,9 +690,12 @@ async function generateAIResponse(message, history = []) {
     } catch (error) {
         console.error("SecuraAI API Error:", error);
 
-        throw new Error(
-            "Unable to connect to SecuraAI. Check that FastAPI and Ollama are running."
-        );
+        // fetch throws TypeError only when it can't reach the server
+        if (error instanceof TypeError) {
+            throw new Error("Unable to connect to SecuraAI. Check that FastAPI is running.");
+        }
+
+        throw error;
     }
 }
 
@@ -670,11 +726,21 @@ async function sendMessage(text) {
 
     const history = chat.messages
         .slice(-20)
-        .map(message => ({ role: message.role, content: message.text }));
+        .map(message => ({ role: message.role, content: message.context || message.text }));
 
-    chat.messages.push({ role: "user", text: messageText });
+    const extra = { mode, images: pendingFile?.image ? [pendingFile.image] : [] };
+    const userMessage = { role: "user", text: messageText };
+
+    if (pendingFile) {
+        userMessage.text = `📎 ${pendingFile.name}\n${messageText}`;
+        if (pendingFile.content) userMessage.context =
+            `Attached file "${pendingFile.name}":\n---\n${pendingFile.content}\n---\n\n${messageText}`;
+        setPendingFile(null);
+    }
+
+    chat.messages.push(userMessage);
     showChatScreen(true);
-    addMessageToScreen("user", messageText);
+    addMessageToScreen("user", userMessage.text);
     userInput.value = "";
     resizeInput();
     pendingChats.add(chat.id);
@@ -686,7 +752,7 @@ async function sendMessage(text) {
     let failure;
 
     try {
-        reply = await generateAIResponse(messageText, history);
+        reply = await generateAIResponse(userMessage.context || messageText, history, extra);
         if (!reply) throw new Error("The model returned an empty answer.");
     } catch (error) {
         failure = error;
@@ -802,7 +868,12 @@ composerMenu.querySelectorAll("[data-tool]").forEach(button => {
         }
 
         if (tool === "Take screenshot") {
-            showToast("Screenshot capture is not implemented yet");
+            takeScreenshot();
+            return;
+        }
+
+        if (tool === "Study and learn" || tool === "Code") {
+            setMode(tool === "Code" ? "code" : "study");
             return;
         }
 
@@ -810,14 +881,45 @@ composerMenu.querySelectorAll("[data-tool]").forEach(button => {
     });
 });
 
-fileInput.addEventListener("change", () => {
-    const files = Array.from(fileInput.files);
+fileInput.addEventListener("change", async () => {
+    const file = fileInput.files[0];
+    fileInput.value = "";
+    if (!file) return;
 
-    if (files.length) {
-        showToast(`${files.length} file(s) selected`);
+    if (file.type.startsWith("image/")) {
+        try {
+            const bitmap = await createImageBitmap(file);
+            setPendingFile({ name: file.name, image: toJpeg(bitmap, bitmap.width, bitmap.height) });
+            showToast("Photo attached. Type your question.");
+        } catch (error) {
+            showToast("Could not read this image.");
+        }
+        return;
     }
 
-    fileInput.value = "";
+    showToast(`Reading ${file.name}…`);
+
+    const form = new FormData();
+    form.append("file", file);
+
+    try {
+        const response = await fetch("http://127.0.0.1:8000/api/upload", {
+            method: "POST",
+            body: form
+        });
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.detail || "Upload failed.");
+
+        setPendingFile({ name: data.filename, content: data.content });
+        showToast(data.truncated
+            ? "Attached. It's long, so only the first part will be read."
+            : "Attached. Type your question and send.");
+        userInput.focus();
+    } catch (error) {
+        console.error("Upload error:", error);
+        showToast(error instanceof TypeError ? "The backend is not running." : error.message);
+    }
 });
 
 
