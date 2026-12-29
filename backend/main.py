@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import asyncio
 import logging
 from file_processor import process_file, MAX_FILE_SIZE
+from web_search import add_web_results
 
 MAX_TEXT = 40_000        # longest message or history item
 MAX_FILE_CHARS = 15_000  # how much of a file the model gets
@@ -80,6 +81,7 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_TEXT)
     mode: Literal["study", "code"] | None = None
     images: list[str] = Field(default_factory=list, max_length=1)
+    search: str | None = Field(default=None, max_length=300)
     history: list[ChatMessage] = Field(
         default_factory=list,
         max_length=20
@@ -101,7 +103,15 @@ async def chat(request: ChatRequest):
         for message in request.history
     ]
 
-    result = await generate_response(prompt, history, request.mode, request.images)
+    model_prompt = prompt
+    if request.search:
+        try:
+            model_prompt = await asyncio.to_thread(add_web_results, prompt, request.search)
+        except Exception:
+            logging.exception("Web search failed")
+            return {"status": "error", "response": "Web search failed. Check your internet connection."}
+
+    result = await generate_response(model_prompt, history, request.mode, request.images)
 
     return {
         "status": result["status"],

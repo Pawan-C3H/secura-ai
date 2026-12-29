@@ -80,22 +80,22 @@
 
             <button class="sidebar-button" data-feature="Images">
                 <span class="sidebar-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 5 5"/></svg></span>
-                <span>Images</span><i class="badge">Soon</i>
+                <span>Images</span>
             </button>
 
             <button class="sidebar-button" data-feature="Projects">
                 <span class="sidebar-icon"><svg viewBox="0 0 24 24"><path d="M3 5h6l2 3h10v11H3z"/></svg></span>
-                <span>Projects</span><i class="badge">Soon</i>
+                <span>Projects</span>
             </button>
 
             <button class="sidebar-button" data-feature="Code">
                 <span class="sidebar-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg></span>
-                <span>Code</span><i class="badge">Soon</i>
+                <span>Code</span>
             </button>
 
             <button class="sidebar-button" data-feature="Artifacts">
                 <span class="sidebar-icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="5" rx="1.5"/><rect x="4" y="10" width="16" height="5" rx="1.5"/><rect x="4" y="17" width="16" height="4" rx="1.5"/></svg></span>
-                <span>Artifacts</span><i class="badge">Soon</i>
+                <span>Artifacts</span>
             </button>
         </div>
 
@@ -235,26 +235,14 @@
                                             <span>⌕</span><span>Search the web</span>
                                         </button>
 
-                                        <button type="button" data-tool="Deep research">
-                                            <span>⌘</span><span>Deep research</span>
-                                        </button>
-
                                         <button type="button" data-tool="Study and learn">
                                             <span>▤</span><span>Study and learn</span>
                                         </button>
 
-                                        <div class="menu-divider"></div>
-
-                                        <button type="button" data-tool="Create an image">
-                                            <span>▧</span><span>Create an image</span>
-                                        </button>
+                                        
 
                                         <button type="button" data-tool="Code">
                                             <span>&lt;/&gt;</span><span>Code</span>
-                                        </button>
-
-                                        <button type="button" data-tool="Connect apps">
-                                            <span>⊞</span><span>Connect apps</span>
                                         </button>
 
                                     </div>
@@ -292,6 +280,11 @@
         </div>
     </main>
 </div>
+
+<dialog class="panel" id="panel">
+    <header><h2 id="panel-title"></h2><form method="dialog"><button aria-label="Close">×</button></form></header>
+    <div id="panel-body"></div>
+</dialog>
 
 <div class="toast" id="toast"></div>
 

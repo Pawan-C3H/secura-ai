@@ -28,3 +28,4 @@ beautifulsoup4
 EbookLib
 striprtf
 Pillow
+ddgs

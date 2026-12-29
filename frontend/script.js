@@ -41,13 +41,13 @@ let mode = null;
 function setMode(value) {
     mode = value;
     modeChip.hidden = !value;
-    modeChip.textContent = value ? `${value === "study" ? "Study and learn" : "Code"}  ×` : "";
+    modeChip.textContent = value ? `${{ study: "Study and learn", code: "Code", web: "Search the web" }[value]}  ×` : "";
 }
 
 modeChip.addEventListener("click", () => setMode(null));
 
-function toJpeg(source, width, height) {
-    const scale = Math.min(1, 1600 / Math.max(width, height));
+function toJpeg(source, width, height, max = 1600) {
+    const scale = Math.min(1, max / Math.max(width, height));
     const picture = document.createElement("canvas");
     picture.width = width * scale;
     picture.height = height * scale;
@@ -64,7 +64,7 @@ async function takeScreenshot() {
         video.srcObject = stream;
         await video.play();
         await sleep(300);
-        setPendingFile({ name: "screenshot.jpg", image: toJpeg(video, video.videoWidth, video.videoHeight) });
+        setPendingFile({ name: "screenshot.jpg", image: toJpeg(video, video.videoWidth, video.videoHeight), thumb: toJpeg(video, video.videoWidth, video.videoHeight, 240) });
         showToast("Screenshot attached. Type your question.");
     } catch (error) {
         console.error(error);
@@ -728,13 +728,14 @@ async function sendMessage(text) {
         .slice(-20)
         .map(message => ({ role: message.role, content: message.context || message.text }));
 
-    const extra = { mode, images: pendingFile?.image ? [pendingFile.image] : [] };
+    const extra = { mode: mode === "web" ? null : mode, search: mode === "web" ? messageText.slice(0, 300) : null, images: pendingFile?.image ? [pendingFile.image] : [] };
     const userMessage = { role: "user", text: messageText };
 
     if (pendingFile) {
         userMessage.text = `📎 ${pendingFile.name}\n${messageText}`;
         if (pendingFile.content) userMessage.context =
             `Attached file "${pendingFile.name}":\n---\n${pendingFile.content}\n---\n\n${messageText}`;
+        if (pendingFile.thumb) userMessage.thumb = pendingFile.thumb;
         setPendingFile(null);
     }
 
@@ -872,12 +873,7 @@ composerMenu.querySelectorAll("[data-tool]").forEach(button => {
             return;
         }
 
-        if (tool === "Study and learn" || tool === "Code") {
-            setMode(tool === "Code" ? "code" : "study");
-            return;
-        }
-
-        showToast(`${tool} is not implemented yet`);
+        setMode({ "Study and learn": "study", "Code": "code", "Search the web": "web" }[tool]);
     });
 });
 
@@ -889,7 +885,7 @@ fileInput.addEventListener("change", async () => {
     if (file.type.startsWith("image/")) {
         try {
             const bitmap = await createImageBitmap(file);
-            setPendingFile({ name: file.name, image: toJpeg(bitmap, bitmap.width, bitmap.height) });
+            setPendingFile({ name: file.name, image: toJpeg(bitmap, bitmap.width, bitmap.height), thumb: toJpeg(bitmap, bitmap.width, bitmap.height, 240) });
             showToast("Photo attached. Type your question.");
         } catch (error) {
             showToast("Could not read this image.");
@@ -923,17 +919,154 @@ fileInput.addEventListener("change", async () => {
 });
 
 
-/* SIDEBAR PLACEHOLDERS */
+/* SIDEBAR PANELS */
+
+const panel = document.getElementById("panel");
+const panelBody = document.getElementById("panel-body");
+const PROJECTS_KEY = "securaAI_projects";
+
+function el(tag, text, onClick) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (onClick) {
+        node.type = "button";
+        node.addEventListener("click", onClick);
+    }
+    return node;
+}
+
+function card(...children) {
+    const box = el("div");
+    box.className = "panel-card";
+    box.append(...children);
+    panelBody.append(box);
+}
+
+function openChat(id) {
+    panel.close();
+    loadConversation(id);
+}
+
+function getProjects() {
+    try { return JSON.parse(localStorage.getItem(PROJECTS_KEY)) || []; }
+    catch { return []; }
+}
+
+function saveProjects(list) {
+    try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list)); }
+    catch { alert("Unable to save projects."); }
+}
+
+function download(name, text) {
+    const link = el("a");
+    link.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+const views = {
+    Images() {
+        conversations.forEach(chat => chat.messages.filter(m => m.thumb).forEach(m => {
+            const image = el("img");
+            image.src = `data:image/jpeg;base64,${m.thumb}`;
+            image.alt = chat.title;
+            card(image, el("button", chat.title, () => openChat(chat.id)));
+        }));
+        card(el("button", "Add a photo", () => {
+            panel.close();
+            fileInput.setAttribute("accept", "image/*");
+            fileInput.click();
+        }));
+    },
+
+    Projects() {
+        const current = conversations.find(c => c.id === currentConversationId);
+        card(el("button", "New project", () => {
+            const name = prompt("Project name")?.trim();
+            if (name && !getProjects().includes(name)) saveProjects([...getProjects(), name]);
+            show("Projects");
+        }), el("p", current ? "You can add the open chat to a project." : "Open a chat to add it to a project."));
+
+        getProjects().forEach(name => {
+            const items = [el("h3", name)];
+            conversations.filter(c => c.project === name)
+                .forEach(c => items.push(el("button", c.title, () => openChat(c.id))));
+            if (current && current.project !== name) {
+                items.push(el("button", "Add current chat", () => {
+                    current.project = name;
+                    persistConversations();
+                    show("Projects");
+                }));
+            }
+            items.push(el("button", "Delete project", () => {
+                if (!confirm(`Delete project "${name}"? Its chats are kept.`)) return;
+                conversations.forEach(c => { if (c.project === name) delete c.project; });
+                persistConversations();
+                saveProjects(getProjects().filter(p => p !== name));
+                show("Projects");
+            }));
+            card(...items);
+        });
+    },
+
+    Artifacts() {
+        const extensions = { python: "py", bash: "sh", javascript: "js", powershell: "ps1" };
+        conversations.forEach(chat => chat.messages.filter(m => m.role === "assistant").forEach(m => {
+            for (const [, lang, code] of m.text.matchAll(/```([\w+-]*)[^\n]*\n([\s\S]*?)```/g)) {
+                card(
+                    el("h3", chat.title),
+                    el("pre", code),
+                    el("button", "Copy", event => {
+                        const button = event.target;
+                        navigator.clipboard.writeText(code).then(() => button.textContent = "Copied");
+                    }),
+                    el("button", "Download", () => download(`snippet.${extensions[lang] || lang || "txt"}`, code)),
+                    el("button", "Open chat", () => openChat(chat.id))
+                );
+            }
+        }));
+        if (!panelBody.children.length) card(el("p", "Code from replies will appear here."));
+    },
+
+    Workspace() {
+        card(
+            el("button", "Export chats", () => download("securaai-chats.json", JSON.stringify(conversations, null, 2))),
+            el("button", "Switch theme", () => toggleTheme()),
+            el("button", "Delete all chats", () => {
+                if (!confirm("Delete all chats? This cannot be undone.")) return;
+                conversations = [];
+                pendingChats.clear();
+                persistConversations();
+                startNewChat();
+                panel.close();
+            })
+        );
+    }
+};
+
+function show(name) {
+    panelBody.innerHTML = "";
+    document.getElementById("panel-title").textContent = name;
+    views[name]();
+    if (!panel.open) panel.showModal();
+}
 
 document.querySelectorAll("[data-feature]").forEach(button => {
     button.addEventListener("click", () => {
-        showToast(`${button.dataset.feature} is not available yet`);
+        if (isMobile()) setSidebarCollapsed(true);
+
+        if (button.dataset.feature === "Code") {
+            startNewChat();
+            setMode("code");
+            showToast("Code mode is on.");
+        } else {
+            show(button.dataset.feature);
+        }
     });
 });
 
-document.getElementById("profile-button").addEventListener("click", () => {
-    showToast("Account features will be added later");
-});
+document.getElementById("profile-button").addEventListener("click", () => show("Workspace"));
 
 
 /* INITIAL STATE */
