@@ -10,6 +10,20 @@ from datetime import datetime, timezone
 import asyncio
 import logging
 from file_processor import process_file, MAX_FILE_SIZE
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from tavily import TavilyClient
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
+
+tavily_client = (
+    TavilyClient(api_key=TAVILY_API_KEY)
+    if TAVILY_API_KEY
+    else None
+)
 
 MAX_TEXT = 40_000        # longest message or history item
 MAX_FILE_CHARS = 15_000  # how much of a file the model gets
@@ -69,6 +83,51 @@ async def application_info():
 @app.get("/api/model")
 async def model_info():
     return {"model": MODEL_NAME, "status": await ollama_status()}
+
+@app.get("/api/search")
+async def web_search(q: str):
+    if not q.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Search query cannot be empty."
+        )
+
+    if tavily_client is None:
+        raise HTTPException(
+            status_code=503,
+            detail="Web search is not configured. Check your Tavily API key."
+        )
+
+    try:
+        results = await asyncio.to_thread(
+            tavily_client.search,
+            query=q,
+            search_depth="basic",
+            max_results=5,
+            include_answer=True
+        )
+
+        return {
+            "status": "success",
+            "query": q,
+            "answer": results.get("answer"),
+            "results": [
+                {
+                    "title": item.get("title"),
+                    "url": item.get("url"),
+                    "content": item.get("content"),
+                    "score": item.get("score")
+                }
+                for item in results.get("results", [])
+            ]
+        }
+
+    except Exception:
+        logging.exception("Tavily search failed")
+        raise HTTPException(
+            status_code=502,
+            detail="Web search failed. Please try again."
+        )
 
 
 class ChatMessage(BaseModel):

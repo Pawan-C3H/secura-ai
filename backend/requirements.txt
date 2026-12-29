@@ -30,3 +30,4 @@ striprtf
 Pillow
 ddgs
 playwright
+tavily-python
