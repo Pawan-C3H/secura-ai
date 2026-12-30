@@ -253,7 +253,7 @@ def _generate_response(prompt: str, history: list = None, mode: str = None, imag
         "think": False,
         "keep_alive": "30m",
         "options": {
-            "num_ctx": 32768,
+            "num_ctx": 24576,
             "num_predict":6144,
             "temperature": 0.3
         }

@@ -338,7 +338,6 @@ window.addEventListener("resize", () => {
 });
 
 
-
 /* CHAT STATE */
 
 const STORAGE_KEY = "securaAI_conversations";
@@ -524,7 +523,9 @@ function loadConversation(id) {
     currentConversation = selected.messages;
     conversation.innerHTML = "";
     showChatScreen(true);
-    selected.messages.forEach(message => addMessageToScreen(message.role, message.text));
+   selected.messages.forEach(message =>
+    addMessageToScreen(message.role, message.text, message.mode)
+);
 
     if (pendingChats.has(id)) showTyping();
 
@@ -567,7 +568,7 @@ historySearch.addEventListener("keydown", event => {
 /* MESSAGE RENDERING */
 
 
-function addMessageToScreen(role, text) {
+function addMessageToScreen(role, text, messageMode = null) {
     const message = document.createElement("div");
     message.className = `message ${role}`;
 
@@ -579,9 +580,27 @@ function addMessageToScreen(role, text) {
     content.className = "message-content";
 
     if (role === "user") {
-        // User messages remain plain text.
-        content.textContent = text;
-    } else {
+    if (messageMode) {
+        const modeLabel = document.createElement("div");
+
+        modeLabel.textContent = {
+            study: "STUDY AND LEARN",
+            code: "CODE",
+            web: "SEARCH THE WEB"
+        }[messageMode] || "";
+
+        modeLabel.style.cssText =
+            "font-size:11px;font-weight:700;letter-spacing:1px;color:#42e6a4;margin-bottom:8px;";
+
+        if (modeLabel.textContent) {
+            content.appendChild(modeLabel);
+        }
+    }
+
+    const messageText = document.createElement("div");
+    messageText.textContent = text;
+    content.appendChild(messageText);
+} else {
         // Safely render Markdown in AI responses.
         const markdownHTML = marked.parse(text);
 
@@ -632,10 +651,8 @@ function addMessageToScreen(role, text) {
 
             const parent = pre.parentNode;
             parent.replaceChild(wrapper, pre);
-            
-            wrapper.appendChild(pre);
 
-            
+            wrapper.appendChild(pre);
 
             if (window.hljs) {
                 hljs.highlightElement(code);
@@ -651,8 +668,6 @@ function addMessageToScreen(role, text) {
 
     return message;
 }
-
-
 
 
 /* REAL AI RESPONSE */
@@ -700,8 +715,6 @@ async function generateAIResponse(message, history = [], extra = {}) {
 }
 
 
-
-
 /* SEND MESSAGE */
 
 async function sendMessage(text) {
@@ -728,8 +741,21 @@ async function sendMessage(text) {
         .slice(-20)
         .map(message => ({ role: message.role, content: message.context || message.text }));
 
-    const extra = { mode: mode === "web" ? null : mode, search: mode === "web" ? messageText.slice(0, 300) : null, images: pendingFile?.image ? [pendingFile.image] : [] };
-    const userMessage = { role: "user", text: messageText };
+  const selectedMode = mode;
+
+const extra = {
+    mode: selectedMode === "web" ? null : selectedMode,
+    search: selectedMode === "web" ? messageText.slice(0, 300) : null,
+    images: pendingFile?.image ? [pendingFile.image] : []
+};
+
+setMode(null);
+
+const userMessage = {
+    role: "user",
+    text: messageText,
+    mode: selectedMode
+};
 
     if (pendingFile) {
         userMessage.text = `📎 ${pendingFile.name}\n${messageText}`;
@@ -741,10 +767,11 @@ async function sendMessage(text) {
 
     chat.messages.push(userMessage);
     showChatScreen(true);
-    addMessageToScreen("user", userMessage.text);
+    addMessageToScreen("user", userMessage.text, userMessage.mode);
     userInput.value = "";
     resizeInput();
     pendingChats.add(chat.id);
+
     persistConversations();
     showTyping();
     updateSendButton();
