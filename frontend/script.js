@@ -568,6 +568,66 @@ historySearch.addEventListener("keydown", event => {
 /* MESSAGE RENDERING */
 
 
+
+function renderAssistantContent(content, text) {
+    const markdownHTML = marked.parse(text);
+
+    content.innerHTML = DOMPurify.sanitize(markdownHTML);
+
+    const codeBlocks = content.querySelectorAll("pre code");
+
+    codeBlocks.forEach(code => {
+        const pre = code.parentElement;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "code-block-wrapper";
+
+        const header = document.createElement("div");
+        header.className = "code-block-header";
+
+        const language = document.createElement("span");
+        language.className = "code-language";
+
+        const match = code.className.match(/language-(\w+)/);
+        language.textContent = match ? match[1].toUpperCase() : "CODE";
+
+        const copyButton = document.createElement("button");
+        copyButton.className = "copy-code-button";
+        copyButton.type = "button";
+        copyButton.textContent = "Copy";
+
+        copyButton.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(code.textContent);
+                copyButton.textContent = "Copied";
+                showToast("Code copied to clipboard.");
+
+                setTimeout(() => {
+                    copyButton.textContent = "Copy";
+                }, 2000);
+            } catch (error) {
+                console.error("Clipboard error:", error);
+                showToast("Unable to copy code.");
+            }
+        });
+
+        header.appendChild(language);
+        header.appendChild(copyButton);
+
+        wrapper.appendChild(header);
+
+        const parent = pre.parentNode;
+        parent.replaceChild(wrapper, pre);
+
+        wrapper.appendChild(pre);
+
+        if (window.hljs) {
+            hljs.highlightElement(code);
+        }
+    });
+}
+
+
 function addMessageToScreen(role, text, messageMode = null) {
     const message = document.createElement("div");
     message.className = `message ${role}`;
@@ -580,84 +640,29 @@ function addMessageToScreen(role, text, messageMode = null) {
     content.className = "message-content";
 
     if (role === "user") {
-    if (messageMode) {
-        const modeLabel = document.createElement("div");
+        if (messageMode) {
+            const modeLabel = document.createElement("div");
 
-        modeLabel.textContent = {
-            study: "STUDY AND LEARN",
-            code: "CODE",
-            web: "SEARCH THE WEB"
-        }[messageMode] || "";
+            modeLabel.textContent = {
+                study: "STUDY AND LEARN",
+                code: "CODE",
+                web: "SEARCH THE WEB"
+            }[messageMode] || "";
 
-        modeLabel.style.cssText =
-            "font-size:11px;font-weight:700;letter-spacing:1px;color:#42e6a4;margin-bottom:8px;";
+            modeLabel.style.cssText =
+                "font-size:11px;font-weight:700;letter-spacing:1px;color:#42e6a4;margin-bottom:8px;";
 
-        if (modeLabel.textContent) {
-            content.appendChild(modeLabel);
-        }
-    }
-
-    const messageText = document.createElement("div");
-    messageText.textContent = text;
-    content.appendChild(messageText);
-} else {
-        // Safely render Markdown in AI responses.
-        const markdownHTML = marked.parse(text);
-
-        content.innerHTML = DOMPurify.sanitize(markdownHTML);
-
-        // Add syntax highlighting and copy buttons.
-        const codeBlocks = content.querySelectorAll("pre code");
-
-        codeBlocks.forEach(code => {
-            const pre = code.parentElement;
-
-            const wrapper = document.createElement("div");
-            wrapper.className = "code-block-wrapper";
-
-            const header = document.createElement("div");
-            header.className = "code-block-header";
-
-            const language = document.createElement("span");
-            language.className = "code-language";
-
-            const match = code.className.match(/language-(\w+)/);
-            language.textContent = match ? match[1].toUpperCase() : "CODE";
-
-            const copyButton = document.createElement("button");
-            copyButton.className = "copy-code-button";
-            copyButton.type = "button";
-            copyButton.textContent = "Copy";
-
-            copyButton.addEventListener("click", async () => {
-                try {
-                    await navigator.clipboard.writeText(code.textContent);
-                    copyButton.textContent = "Copied";
-                    showToast("Code copied to clipboard.");
-
-                    setTimeout(() => {
-                        copyButton.textContent = "Copy";
-                    }, 2000);
-                } catch (error) {
-                    console.error("Clipboard error:", error);
-                    showToast("Unable to copy code.");
-                }
-            });
-
-            header.appendChild(language);
-            header.appendChild(copyButton);
-
-            wrapper.appendChild(header);
-
-            const parent = pre.parentNode;
-            parent.replaceChild(wrapper, pre);
-
-            wrapper.appendChild(pre);
-
-            if (window.hljs) {
-                hljs.highlightElement(code);
+            if (modeLabel.textContent) {
+                content.appendChild(modeLabel);
             }
-        });
+        }
+
+        const messageText = document.createElement("div");
+        messageText.textContent = text;
+        content.appendChild(messageText);
+
+    } else {
+        renderAssistantContent(content, text);
     }
 
     message.appendChild(label);
@@ -670,10 +675,12 @@ function addMessageToScreen(role, text, messageMode = null) {
 }
 
 
+
 /* REAL AI RESPONSE */
 
 
-async function generateAIResponse(message, history = [], extra = {}) {
+
+async function generateAIResponse(message, history = [], extra = {}, onChunk = null) {
     try {
         const response = await fetch(
             "http://127.0.0.1:8000/api/chat",
@@ -690,29 +697,98 @@ async function generateAIResponse(message, history = [], extra = {}) {
             }
         );
 
-        const data = await response.json().catch(() => ({}));
-
         if (!response.ok) {
-            throw new Error(`Backend error ${response.status}: ${JSON.stringify(data.detail) || "see the server terminal"}`);
+            const errorText = await response.text();
+            throw new Error(
+                `Backend error ${response.status}: ${errorText}`
+            );
         }
 
-        if (data.status !== "success") {
-            throw new Error(data.response || "AI response failed");
+        if (!response.body) {
+            throw new Error("Streaming is not supported by this browser.");
         }
 
-        return data.response;
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        let buffer = "";
+        let fullResponse = "";
+        let completed = false;
+
+        function processEvent(eventText) {
+            const lines = eventText.split("\n");
+
+            for (const line of lines) {
+                if (!line.startsWith("data:")) continue;
+
+                const rawData = line.slice(5).trim();
+                if (!rawData) continue;
+
+                const event = JSON.parse(rawData);
+
+                if (event.type === "token") {
+                    fullResponse += event.content;
+
+                    if (onChunk) {
+                        onChunk(event.content);
+                    }
+                }
+
+                if (event.type === "done") {
+                    completed = true;
+                }
+
+                if (event.type === "error") {
+                    throw new Error(event.message || "Streaming failed.");
+                }
+            }
+        }
+
+        while (true) {
+            const { value, done } = await reader.read();
+
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            buffer = buffer.replace(/\r\n/g, "\n");
+
+            const events = buffer.split("\n\n");
+            buffer = events.pop();
+
+            for (const eventText of events) {
+                processEvent(eventText);
+            }
+        }
+
+        buffer += decoder.decode();
+
+        if (buffer.trim()) {
+            processEvent(buffer);
+        }
+
+        if (!completed) {
+            throw new Error("The response stream ended unexpectedly.");
+        }
+
+        if (!fullResponse) {
+            throw new Error("The model returned an empty answer.");
+        }
+
+        return fullResponse;
 
     } catch (error) {
         console.error("SecuraAI API Error:", error);
 
-        // fetch throws TypeError only when it can't reach the server
         if (error instanceof TypeError) {
-            throw new Error("Unable to connect to SecuraAI. Check that FastAPI is running.");
+            throw new Error(
+                "Unable to connect to SecuraAI. Check that FastAPI is running."
+            );
         }
 
         throw error;
     }
 }
+
 
 
 /* SEND MESSAGE */
@@ -778,15 +854,41 @@ const userMessage = {
 
     let reply;
     let failure;
+    let streamingMessage = null;
+    let streamedText = "";
 
     try {
-        reply = await generateAIResponse(userMessage.context || messageText, history, extra);
+        reply = await generateAIResponse(
+            userMessage.context || messageText,
+            history,
+            extra,
+(chunk) => {
+    streamedText += chunk;
+
+    if (currentConversationId === chat.id) {
+        if (!streamingMessage) {
+            streamingMessage = addMessageToScreen("assistant", "");
+        }
+
+        const content = streamingMessage.querySelector(".message-content");
+
+        if (content) {
+            renderAssistantContent(content, streamedText);
+            conversation.scrollTop = conversation.scrollHeight;
+        }
+    }
+}
+
+        );
+
         if (!reply) throw new Error("The model returned an empty answer.");
+
     } catch (error) {
         failure = error;
     }
 
     pendingChats.delete(chat.id);
+
 
     // The chat may have been deleted while waiting.
     if (!conversations.includes(chat)) return;
@@ -795,18 +897,35 @@ const userMessage = {
 
     if (isOpen) conversation.querySelector(".typing-message")?.remove();
 
-    if (!failure) {
-        chat.messages.push({ role: "assistant", text: reply });
-        persistConversations();
 
-        if (isOpen) addMessageToScreen("assistant", reply);
-        else showToast(`Reply ready in "${chat.title}"`);
-    } else if (isOpen) {
-        addMessageToScreen("assistant", `ERROR: ${failure.message}`);
-        showToast("AI connection failed. Check the backend.");
+
+if (!failure) {
+    chat.messages.push({ role: "assistant", text: reply });
+    persistConversations();
+
+    if (isOpen) {
+        if (streamingMessage) {
+            const content = streamingMessage.querySelector(".message-content");
+
+            if (content) {
+                renderAssistantContent(content, reply);
+            }
+        } else {
+            addMessageToScreen("assistant", reply);
+        }
     } else {
-        showToast(`The reply in "${chat.title}" failed.`);
+        showToast(`Reply ready in "${chat.title}"`);
     }
+}
+ else if (isOpen) {
+    streamingMessage?.remove();
+    addMessageToScreen("assistant", `ERROR: ${failure.message}`);
+    showToast("AI connection failed. Check the backend.");
+} else {
+    streamingMessage?.remove();
+    showToast(`The reply in "${chat.title}" failed.`);
+}
+
 
     updateSendButton();
 }

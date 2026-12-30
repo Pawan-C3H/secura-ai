@@ -3,6 +3,7 @@ import json
 import urllib.request
 import urllib.error
 import re
+import logging
 from datetime import date
 from knowledge import add_notes
 from web_search import TOOLS, run_tool
@@ -229,6 +230,7 @@ WEB_PROMPT = (
 )
 
 
+
 def _generate_response(prompt: str, history: list = None, mode: str = None, images: list = None, web: str = None) -> dict:
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT + MODE_PROMPTS.get(mode, "")}
@@ -254,7 +256,7 @@ def _generate_response(prompt: str, history: list = None, mode: str = None, imag
         "keep_alive": "30m",
         "options": {
             "num_ctx": 24576,
-            "num_predict":6144,
+            "num_predict": 8192,
             "temperature": 0.3
         }
     }
@@ -268,7 +270,7 @@ def _generate_response(prompt: str, history: list = None, mode: str = None, imag
     try:
         for step in range(6):
             if step == 5:
-                payload.pop("tools", None)  # force a final answer
+                payload.pop("tools", None)
 
             request = urllib.request.Request(
                 OLLAMA_API,
@@ -289,8 +291,11 @@ def _generate_response(prompt: str, history: list = None, mode: str = None, imag
                 name = call["function"]["name"]
                 args = call["function"]["arguments"]
                 print("TOOL:", name, args)
-                messages.append({"role": "tool", "tool_name": name,
-                                 "content": run_tool(name, args, allowed)})
+                messages.append({
+                    "role": "tool",
+                    "tool_name": name,
+                    "content": run_tool(name, args, allowed)
+                })
 
         print("\n========== OLLAMA DIAGNOSTICS ==========")
         print("DONE:", result.get("done"))
@@ -332,6 +337,153 @@ def _generate_response(prompt: str, history: list = None, mode: str = None, imag
             "status": "error",
             "response": "Ollama returned an unexpected response."
         }
+
+
+def stream_response(prompt: str, history: list = None, mode: str = None, images: list = None, web: str = None):
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT + MODE_PROMPTS.get(mode, "")}
+    ]
+
+    if history:
+        for item in history[-6:]:
+            messages.append({
+                "role": item["role"],
+                "content": item["content"]
+            })
+
+    user_message = {"role": "user", "content": add_notes(prompt)}
+    if images:
+        user_message["images"] = images
+    messages.append(user_message)
+
+    payload = {
+        "model": MODEL_NAME,
+        "messages": messages,
+        "stream": True,
+        "think": False,
+        "keep_alive": "30m",
+        "options": {
+            "num_ctx": 24576,
+            "num_predict": 8192,
+            "temperature": 0.3
+        }
+    }
+
+    allowed = set()
+    if web:
+        allowed.update(
+            url.rstrip(".,")
+            for url in re.findall(r"https?://[^\s<>\"')]+", web)
+        )
+        messages[0]["content"] += WEB_PROMPT.format(today=date.today())
+        payload["tools"] = TOOLS
+
+    try:
+        for step in range(6):
+            if step == 5:
+                payload.pop("tools", None)
+
+            request = urllib.request.Request(
+                OLLAMA_API,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+
+            content_parts = []
+            tool_calls = []
+            final_result = {}
+
+            with urllib.request.urlopen(request, timeout=300) as response:
+                for line in response:
+                    if not line.strip():
+                        continue
+
+                    chunk = json.loads(line.decode("utf-8"))
+                    message = chunk.get("message", {})
+
+                    content = message.get("content", "")
+                    if content:
+                        content_parts.append(content)
+                        yield {
+                            "type": "token",
+                            "content": content
+                        }
+
+                    if message.get("tool_calls"):
+                        tool_calls.extend(message["tool_calls"])
+
+                    if chunk.get("done"):
+                        final_result = chunk
+
+            if not tool_calls:
+                yield {
+                    "type": "done",
+                    "done_reason": final_result.get("done_reason"),
+                    "eval_count": final_result.get("eval_count"),
+                    "prompt_eval_count": final_result.get("prompt_eval_count"),
+                    "eval_duration": final_result.get("eval_duration")
+                }
+                return
+
+            messages.append({
+                "role": "assistant",
+                "content": "".join(content_parts),
+                "tool_calls": tool_calls
+            })
+
+            for call in tool_calls:
+                name = call["function"]["name"]
+                args = call["function"]["arguments"]
+
+                print("TOOL:", name, args)
+
+                messages.append({
+                    "role": "tool",
+                    "tool_name": name,
+                    "content": run_tool(name, args, allowed)
+                })
+
+        yield {
+            "type": "error",
+            "message": "The model reached the maximum number of tool calls."
+        }
+
+    except urllib.error.HTTPError as error:
+        detail = error.read().decode("utf-8", errors="replace")
+        yield {
+            "type": "error",
+            "message": f"Ollama error {error.code}: {detail}"
+        }
+
+    except TimeoutError:
+        yield {
+            "type": "error",
+            "message": "The model took too long to answer. Please try again."
+        }
+
+    except urllib.error.URLError:
+        yield {
+            "type": "error",
+            "message": (
+                "Cannot connect to Ollama. "
+                "Make sure the Ollama application is running."
+            )
+        }
+
+    except (KeyError, json.JSONDecodeError) as error:
+        yield {
+            "type": "error",
+            "message": f"Ollama returned an unexpected response: {error}"
+        }
+
+    except Exception as error:
+        logging.exception("Streaming response failed")
+        yield {
+            "type": "error",
+            "message": f"An unexpected error occurred: {error}"
+        }
+
 
 async def generate_response(prompt: str, history: list = None, mode: str = None, images: list = None, web: str = None) -> dict:
     return await asyncio.to_thread(

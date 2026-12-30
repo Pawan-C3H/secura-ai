@@ -2,12 +2,14 @@
 from typing import Literal
 
 from pydantic import BaseModel, Field
-from ai_engine import MODEL_NAME, generate_response, ollama_status
+from ai_engine import MODEL_NAME, generate_response, stream_response, ollama_status
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timezone
 import asyncio
+import json
 import logging
 from file_processor import process_file, MAX_FILE_SIZE
 import os
@@ -161,13 +163,24 @@ async def chat(request: ChatRequest):
         for message in request.history
     ]
 
-    result = await generate_response(prompt, history, request.mode, request.images, request.search)
+    def event_stream():
+        for event in stream_response(
+            prompt,
+            history,
+            request.mode,
+            request.images,
+            request.search
+        ):
+            yield f"data: {json.dumps(event)}\n\n"
 
-    return {
-        "status": result["status"],
-        "message": prompt,
-        "response": result["response"]
-    }
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no"
+        }
+    )
 
 
 @app.post("/api/upload")
