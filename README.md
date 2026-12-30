@@ -91,13 +91,16 @@ secura-ai/
 
 Before installing SecuraAI, make sure you have:
 
-- Python 3.11 or newer
+- Python 3.14.11 (tested)
+- Git
 - [Ollama](https://ollama.com/)
-- [Git](https://git-scm.com/)
-- Visual Studio Code (recommended)
-- A Tavily API key for web search functionality
+- A compatible computer capable of running Qwen3.5:9b
+- Visual Studio Code with the Live Server extension (recommended)
+- A Tavily API key (optional, required for web search)
 
-A compatible machine is also required to run the local AI model.
+The AI model runs locally through Ollama. Performance depends on your computer's available RAM, GPU, and hardware capabilities.
+
+Web search requires an internet connection and a valid Tavily API key. Other local AI functionality does not require Tavily.
 
 ## Installation and Setup
 
@@ -110,47 +113,90 @@ cd secura-ai
 
 ### 2. Create a virtual environment
 
+Create a Python virtual environment from the project root:
+
 ```bash
-py -m venv .venv
+python -m venv .venv
 ```
 
-Activate it on Windows PowerShell:
+**Activate it on Windows PowerShell:**
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
+**Activate it on Windows Command Prompt:**
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+**Activate it on Linux and macOS:**
+
+```bash
+source .venv/bin/activate
+```
+
+If PowerShell blocks script activation, use the following command for the current terminal session:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Then activate the environment again.
+
 ### 3. Install dependencies
+
+Install the required Python packages:
 
 ```bash
 python -m pip install -r backend/requirements.txt
 ```
 
-### 4. Install the Playwright browser
+Install the Playwright Chromium browser:
 
 ```bash
 python -m playwright install chromium
 ```
 
-### 5. Configure Ollama
 
-Install Ollama and download the model:
+### 4. Configure Ollama
+
+1. Download and install [Ollama](https://ollama.com/).
+2. Make sure the Ollama application is running.
+3. Download the required AI model:
 
 ```bash
 ollama pull qwen3.5:9b
 ```
 
-Make sure Ollama is running before starting the application.
+4. Verify that the model is available:
 
-### 6. Configure environment variables
+```bash
+ollama list
+```
 
-Create your `.env` file from the provided template:
+SecuraAI uses the locally installed `qwen3.5:9b` model through Ollama.
+
+**Note:** The model requires sufficient system RAM and GPU resources. Performance varies depending on your hardware.
+
+### 5. Configure environment variables
+
+Create your `.env` file from the provided template.
+
+**Windows PowerShell:**
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Open `.env` and configure your Tavily API key:
+**Linux and macOS:**
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and add your Tavily API key:
 
 ```env
 TAVILY_API_KEY=your_actual_tavily_api_key
@@ -158,15 +204,17 @@ TAVILY_API_KEY=your_actual_tavily_api_key
 
 Get an API key from [Tavily](https://tavily.com/).
 
-Web search will not work without a valid key. Other local AI functionality can run without it.
+Web search requires a valid Tavily API key. Other local AI functionality can run without it.
 
-### 7. Start the backend
+**Important:** Never upload your `.env` file or API keys to GitHub.
 
-From the project root:
+### 6. Start the backend
 
-```powershell
+From the project root, open a terminal and run:
+
+```bash
 cd backend
-uvicorn main:app --reload
+python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 The backend will run at:
@@ -177,19 +225,29 @@ API documentation:
 
 `http://127.0.0.1:8000/docs`
 
-### 8. Start the frontend
+Health check:
 
-Open the project in Visual Studio Code.
+`http://127.0.0.1:8000/health`
 
-Use the Live Server extension to launch:
+Keep this terminal running while using SecuraAI.
 
-`frontend/index.html`
+### 7. Start the frontend
+
+The frontend is a static web application.
+
+1. Open the project folder in Visual Studio Code.
+2. Install the **Live Server** extension.
+3. Open `frontend/index.html`.
+4. Right-click and select **Open with Live Server**.
 
 The expected frontend address is:
 
 `http://127.0.0.1:5500/frontend/index.html`
 
-Keep both the backend and frontend running while using SecuraAI.
+**Important:**
+- Keep both the backend and frontend running.
+- The frontend should run on port `5500` because the backend's CORS configuration allows this origin.
+- Do not open `index.html` directly as a local file.
 
 ## API Endpoints
 
