@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080e12">
+    <meta name="theme-color" content="#141415">
 
     <title>SecuraAI — Cybersecurity Assistant</title>
 
@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
         rel="stylesheet"
     >
 
@@ -48,72 +48,100 @@
 
 
 <body>
+<svg style="display:none">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-compose" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M5 3v9M5 16v1M12 7v10M12 21v.01M19 3v5M19 12v7M12 3v.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 19V5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+</svg>
+
 <div class="app-layout">
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-top">
             <div class="brand">
-                <span class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><rect x="8.5" y="10.5" width="7" height="5.5" rx="1"/><path d="M10 10.5V9a2 2 0 014 0v1.5"/></svg></span>
-                <span class="brand-name">Secura<b>AI</b><small>Your Cybersecurity<br>AI Assistant</small></span>
+                <svg class="icon brand-icon" aria-hidden="true"><use href="#i-shield"/></svg>
+                <span class="brand-name">SecuraAI</span>
             </div>
 
-            <button class="icon-button collapse-button" id="collapse-sidebar" title="Collapse sidebar">
-                <span>‹</span>
+            <button class="icon-button collapse-button" id="collapse-sidebar" title="Collapse sidebar" aria-label="Collapse sidebar">
+                <svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg>
             </button>
         </div>
 
         <div class="sidebar-actions">
-            <button class="sidebar-button primary-sidebar-button" id="new-chat">
-                <span class="sidebar-icon"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M3 4h18v13H9l-6 4z"/><path style="stroke:#063d27" d="M7 9h10M7 13h7"/></svg></span>
-                <span>New Chat</span>
+            <button class="sidebar-button new-chat-button" id="new-chat" title="New chat">
+                <svg class="icon" aria-hidden="true"><use href="#i-compose"/></svg>
+                <span>New chat</span>
             </button>
 
-            <button class="sidebar-button" id="search-chats">
-                <span class="sidebar-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M17 17l4 4"/></svg></span>
-                <span>Search Chats</span>
+            <button class="sidebar-button" id="search-chats" title="Search chats">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <span>Search chats</span>
             </button>
 
             <div class="search-box" id="search-box">
-                <input type="text" id="history-search" placeholder="Search conversations...">
+                <input type="text" id="history-search" placeholder="Search" aria-label="Search chats">
             </div>
 
-            <button class="sidebar-button" data-feature="Images">
-                <span class="sidebar-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 18l5-5 4 4 3-3 5 5"/></svg></span>
+            <button class="sidebar-button" data-feature="Images" title="Images">
+                <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
                 <span>Images</span>
             </button>
 
-            <button class="sidebar-button" data-feature="Projects">
-                <span class="sidebar-icon"><svg viewBox="0 0 24 24"><path d="M3 5h6l2 3h10v11H3z"/></svg></span>
+            <button class="sidebar-button" data-feature="Projects" title="Projects">
+                <svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>
                 <span>Projects</span>
             </button>
 
-            <button class="sidebar-button" data-feature="Code">
-                <span class="sidebar-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg></span>
+            <button class="sidebar-button" data-feature="Code" title="Code">
+                <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>
                 <span>Code</span>
             </button>
 
-            <button class="sidebar-button" data-feature="Artifacts">
-                <span class="sidebar-icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="5" rx="1.5"/><rect x="4" y="10" width="16" height="5" rx="1.5"/><rect x="4" y="17" width="16" height="4" rx="1.5"/></svg></span>
+            <button class="sidebar-button" data-feature="Artifacts" title="Artifacts">
+                <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
                 <span>Artifacts</span>
             </button>
         </div>
 
         <div class="history-section">
-            <p class="section-label">RECENT</p>
+            <p class="section-label">Recent</p>
             <div id="chat-history" class="chat-history">
                 <p class="empty-history">Your conversations will appear here</p>
             </div>
         </div>
 
-        <div class="sidebar-bottom"><div class="ollama"><span>🦙</span><div>Powered by Ollama<strong id="model-name">Checking…</strong><em id="model-status">●</em></div></div>
-            <button class="profile-button" id="profile-button">
-                <div class="profile-avatar">P</div>
-                <div class="profile-details">
+        <div class="sidebar-bottom">
+            <div class="model-card">
+                <span class="model-label">Powered by Ollama</span>
+                <strong id="model-name">Checking…</strong>
+                <span class="status" id="model-status">Checking…</span>
+            </div>
+
+            <button class="profile-button" id="profile-button" title="Personal workspace">
+                <span class="profile-avatar">P</span>
+                <span class="profile-details">
                     <span class="profile-name">Personal workspace</span>
                     <span class="profile-status">Local environment</span>
-                </div>
-                <span class="profile-menu">•••</span>
+                </span>
+                <svg class="icon profile-menu" aria-hidden="true"><use href="#i-more"/></svg>
             </button>
         </div>
     </aside>
@@ -121,16 +149,20 @@
     <!-- MAIN WORKSPACE -->
     <main class="main-workspace">
 
-        <canvas id="network-bg"></canvas>
-        <div class="ambient-glow"></div>
+        <canvas class="matrix-rain" id="matrix-rain" aria-hidden="true"></canvas>
 
         <header class="workspace-header">
-            <button class="icon-button open-sidebar-button" id="open-sidebar" title="Open sidebar">
-                ☰
+            <button class="icon-button open-sidebar-button" id="open-sidebar" title="Open sidebar" aria-label="Open sidebar">
+                <svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg>
             </button>
 
-            <div class="model-selector"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8 12l3 3 5-6"/></svg><span>System Status: <b id="system-status">Checking…</b></span></div>
-    <button type="button" class="theme-btn" onclick="toggleTheme()" title="Change theme"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1110 4a7 7 0 0010 10z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+            <p class="system-status">System status <b class="status" id="system-status">Checking…</b></p>
+
+            <div class="theme-switch" role="group" aria-label="Theme">
+                <button type="button" class="icon-button" data-theme="dark" title="Dark mode" aria-label="Dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+                <button type="button" class="icon-button" data-theme="light" title="Light mode" aria-label="Light mode"><svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg></button>
+                <button type="button" class="icon-button" data-theme="matrix" title="Matrix mode" aria-label="Matrix mode"><svg class="icon" aria-hidden="true"><use href="#i-rain"/></svg></button>
+            </div>
         </header>
 
         <div class="workspace-content" id="workspace-content">
@@ -140,50 +172,11 @@
 
                 <section class="welcome-screen" id="welcome-screen">
 
-                    <div class="welcome-badge">
-                        <span class="badge-dot"></span>
-                        YOUR CYBERSECURITY COMPANION
-                    </div>
+                        <h1 class="welcome-heading">Learn how attacks work, then practice stopping them</h1>
 
-                    <h1 class="welcome-heading signal-heading"
-                        aria-label="Think Like an Attacker Defend Like an Expert">
-                        <span id="type-line-one" data-text="Think Like an Attacker"></span>
-                        <span id="type-line-two" data-text="Defend Like an Expert"></span>
-                    </h1>
-
-                    <p class="welcome-description">
-                        Explore cybersecurity, master ethical hacking, and turn curiosity into technical expertise
-                    </p>
-
-                    <div class="suggestion-area">
-                        <div class="suggestion-grid">
-
-                            <button class="suggestion-card"
-                                data-prompt="Explain Nmap scanning and its most useful commands">
-                                <span class="suggestion-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span>
-                                <strong>Network scanning</strong>
-                            </button>
-
-                            <button class="suggestion-card"
-                                data-prompt="Teach me web application security using practical examples">
-                                <span class="suggestion-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18"/></svg></span>
-                                <strong>Web security</strong>
-                            </button>
-
-                            <button class="suggestion-card"
-                                data-prompt="Explain how Burp Suite works and guide me through a beginner lab">
-                                <span class="suggestion-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M13 15h4"/></svg></span>
-                                <strong>Burp Suite</strong>
-                            </button>
-
-                            <button class="suggestion-card"
-                                data-prompt="Give me a beginner-friendly ethical hacking challenge">
-                                <span class="suggestion-icon"><svg viewBox="0 0 24 24"><path d="M5 21V4h13l-3 4 3 4H5"/></svg></span>
-                                <strong>CTF challenges</strong>
-                            </button>
-
-                        </div>
-                    </div>
+                        <p class="welcome-description">
+                            A cybersecurity tutor that runs on a local model. Ask a question or start with a topic.
+                        </p>
                 </section>
 
                 <!-- MESSAGE COMPOSER -->
@@ -196,7 +189,8 @@
 
                         <textarea
                             id="user-input"
-                            placeholder="Ask SecuraAI anything about cybersecurity..."
+                            placeholder="Ask a security question"
+                            aria-label="Message"
                             rows="1"
                             maxlength="10000"
                         ></textarea>
@@ -208,49 +202,46 @@
                                 <div class="composer-plus-wrapper">
 
                                     <button type="button"
-                                        class="composer-tool"
+                                        class="icon-button"
                                         id="attach-button"
                                         title="Open tools menu"
+                                        aria-label="Open tools menu"
                                         aria-expanded="false">
-                                        +
+                                        <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
                                     </button>
 
                                     <div class="composer-menu" id="composer-menu">
 
                                         <button type="button" data-tool="Upload files">
-                                            <span>↥</span><span>Upload files</span>
+                                            <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span>Upload files</span>
                                         </button>
 
                                         <button type="button" data-tool="Add photos">
-                                            <span>▧</span><span>Add photos</span>
+                                            <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><span>Add photos</span>
                                         </button>
 
                                         <button type="button" data-tool="Take screenshot">
-                                            <span>▣</span><span>Take screenshot</span>
+                                            <svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg><span>Take screenshot</span>
                                         </button>
 
                                         <div class="menu-divider"></div>
 
                                         <button type="button" data-tool="Search the web">
-                                            <span>⌕</span><span>Search the web</span>
+                                            <svg class="icon" aria-hidden="true"><use href="#i-globe"/></svg><span>Search the web</span>
                                         </button>
 
                                         <button type="button" data-tool="Study and learn">
-                                            <span>▤</span><span>Study and learn</span>
+                                            <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Study and learn</span>
                                         </button>
 
-                                        
-
                                         <button type="button" data-tool="Code">
-                                            <span>&lt;/&gt;</span><span>Code</span>
+                                            <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span>Code</span>
                                         </button>
 
                                     </div>
                                 </div>
 
-                                <span class="composer-hint">
-                                    Learn responsibly. Test only authorized systems.
-                                </span>
+                                <span class="composer-hint">Only test systems you are authorized to test</span>
 
                             </div>
 
@@ -258,8 +249,9 @@
                                 class="send-button"
                                 id="send-button"
                                 disabled
-                                title="Send message">
-                                ↑
+                                title="Send message"
+                                aria-label="Send message">
+                                <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>
                             </button>
 
                         </div>
@@ -272,6 +264,50 @@
                     </p>
                 </div>
 
+                <!-- TOPICS AND PACKET INSPECTOR -->
+                <div class="welcome-more">
+                    <div class="suggestion-grid">
+                        <button class="suggestion-card" data-prompt="Explain Nmap scanning and its most useful commands">
+                            <span>Network scanning</span><span class="port" aria-hidden="true">:1-65535</span>
+                        </button>
+
+                        <button class="suggestion-card" data-prompt="Teach me web application security using practical examples">
+                            <span>Web security</span><span class="port" aria-hidden="true">:443</span>
+                        </button>
+
+                        <button class="suggestion-card" data-prompt="Explain how Burp Suite works and guide me through a beginner lab">
+                            <span>Burp Suite</span><span class="port" aria-hidden="true">:8080</span>
+                        </button>
+
+                        <button class="suggestion-card" data-prompt="Give me a beginner-friendly ethical hacking challenge">
+                            <span>CTF challenges</span><span class="port" aria-hidden="true">:31337</span>
+                        </button>
+                    </div>
+
+                    <h2 class="inspector-title" id="inspector-title">Inside a TCP handshake</h2>
+
+                    <section class="inspector" aria-labelledby="inspector-title">
+                        <div class="handshake">
+                        <div class="hosts" aria-hidden="true">
+                            <span>Client <span class="port">:49152</span></span>
+                            <span>Server <span class="port">:443</span></span>
+                        </div>
+
+                        <div class="wires" id="wires"></div>
+                        </div>
+
+                        <div class="packet-header" id="packet-header"></div>
+
+                        <div class="field-detail">
+                            <div aria-live="polite">
+                                <h3 id="field-title"></h3>
+                                <p id="field-note"></p>
+                            </div>
+                            <button type="button" class="ask-button" id="field-ask" data-prompt="">Ask more</button>
+                        </div>
+                    </section>
+                </div>
+
             </div>
 
             <!-- CHAT MESSAGES -->
@@ -281,17 +317,20 @@
     </main>
 </div>
 
-<dialog class="panel" id="panel">
-    <header><h2 id="panel-title"></h2><form method="dialog"><button aria-label="Close">×</button></form></header>
+<dialog class="panel" id="panel" aria-labelledby="panel-title">
+    <header>
+        <h2 id="panel-title"></h2>
+        <form method="dialog"><button class="icon-button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form>
+    </header>
     <div id="panel-body"></div>
 </dialog>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
+<script src="theme.js"></script>
+<script src="packet.js"></script>
 <script src="script.js"></script>
 <script>
-try{if(localStorage.getItem('theme')==='light')document.body.classList.add('light')}catch(e){}
-function toggleTheme(){const l=document.body.classList.toggle('light');try{localStorage.setItem('theme',l?'light':'dark')}catch(e){}}
 async function checkStatus(){const el=document.getElementById('system-status');let ok=false;try{ok=(await fetch('http://127.0.0.1:8000/health')).ok}catch(e){}el.textContent=ok?'Online':'Offline';el.classList.toggle('off',!ok)}
 checkStatus();setInterval(checkStatus,15000);
 </script>

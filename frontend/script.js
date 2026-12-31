@@ -30,7 +30,7 @@ let pendingFile = null;
 function setPendingFile(file) {
     pendingFile = file;
     fileChip.hidden = !file;
-    fileChip.textContent = file ? `📎 ${file.name}  ×` : "";
+    fileChip.textContent = file ? `${file.name}  ×` : "";
 }
 
 fileChip.addEventListener("click", () => setPendingFile(null));
@@ -131,213 +131,6 @@ window.addEventListener("resize", () => {
 });
 
 
-/* WELCOME HEADING TYPING */
-
-const welcomeHeading = document.querySelector(".signal-heading");
-const firstLine = document.getElementById("type-line-one");
-const secondLine = document.getElementById("type-line-two");
-
-const welcomeLines = [firstLine, secondLine];
-
-async function typeWelcomeHeading() {
-    if (!firstLine || !secondLine) return;
-
-    for (const line of welcomeLines) {
-        const text = line.dataset.text;
-
-        line.classList.add("typing");
-
-        for (const character of text) {
-            line.textContent += character;
-            await sleep(55);
-        }
-
-        line.classList.remove("typing");
-        await sleep(250);
-    }
-
-    startCyberGlitch();
-}
-
-
-/* CYBER GLITCH */
-
-function startCyberGlitch() {
-    if (!welcomeHeading) return;
-
-    triggerCyberGlitch();
-
-    setInterval(() => {
-        triggerCyberGlitch();
-    }, 5000);
-}
-
-function triggerCyberGlitch() {
-    if (!welcomeHeading) return;
-
-    welcomeHeading.classList.remove("glitch-active");
-
-    void welcomeHeading.offsetWidth;
-
-    welcomeHeading.classList.add("glitch-active");
-
-    setTimeout(() => {
-        welcomeHeading.classList.remove("glitch-active");
-    }, 700);
-}
-
-typeWelcomeHeading();
-
-
-/* NETWORK BACKGROUND */
-
-const canvas = document.getElementById("network-bg");
-const ctx = canvas.getContext("2d");
-
-let particles = [];
-let width = 0;
-let height = 0;
-let animationFrame;
-
-function resizeCanvas() {
-    const workspace = document.querySelector(".main-workspace");
-    const rect = workspace.getBoundingClientRect();
-
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-
-    width = rect.width;
-    height = rect.height;
-
-    canvas.width = width * pixelRatio;
-    canvas.height = height * pixelRatio;
-
-    canvas.style.width = width + "px";
-    canvas.style.height = height + "px";
-
-    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-    createParticles();
-}
-
-function createParticles() {
-    particles = [];
-
-    const count = Math.min(
-        90,
-        Math.floor((width * height) / 14000)
-    );
-
-    for (let i = 0; i < count; i++) {
-        particles.push({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            vx: (Math.random() - 0.5) * 0.35,
-            vy: (Math.random() - 0.5) * 0.35,
-            radius: Math.random() * 1.8 + 0.5
-        });
-    }
-}
-
-function drawGrid() {
-    const gridSize = 55;
-
-    ctx.strokeStyle = "rgba(75, 170, 130, 0.035)";
-    ctx.lineWidth = 1;
-
-    for (let x = 0; x < width; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
-        ctx.stroke();
-    }
-
-    for (let y = 0; y < height; y += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-        ctx.stroke();
-    }
-}
-
-function drawParticles() {
-    for (const particle of particles) {
-        particle.x += particle.vx;
-        particle.y += particle.vy;
-
-        if (particle.x < 0 || particle.x > width) {
-            particle.vx *= -1;
-        }
-
-        if (particle.y < 0 || particle.y > height) {
-            particle.vy *= -1;
-        }
-
-        ctx.beginPath();
-
-        ctx.arc(
-            particle.x,
-            particle.y,
-            particle.radius,
-            0,
-            Math.PI * 2
-        );
-
-        ctx.fillStyle = "rgba(76, 235, 163, 0.75)";
-        ctx.fill();
-    }
-}
-
-function drawConnections() {
-    const maxDistance = 125;
-
-    for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-            const first = particles[i];
-            const second = particles[j];
-
-            const dx = first.x - second.x;
-            const dy = first.y - second.y;
-
-            const distance = Math.sqrt(dx * dx + dy * dy);
-
-            if (distance < maxDistance) {
-                const opacity =
-                    0.13 * (1 - distance / maxDistance);
-
-                ctx.beginPath();
-                ctx.moveTo(first.x, first.y);
-                ctx.lineTo(second.x, second.y);
-
-                ctx.strokeStyle =
-                    `rgba(76, 235, 163, ${opacity})`;
-
-                ctx.lineWidth = 0.7;
-                ctx.stroke();
-            }
-        }
-    }
-}
-
-function animateBackground() {
-    ctx.clearRect(0, 0, width, height);
-
-    drawGrid();
-    drawConnections();
-    drawParticles();
-
-    animationFrame = requestAnimationFrame(animateBackground);
-}
-
-resizeCanvas();
-animateBackground();
-
-window.addEventListener("resize", () => {
-    cancelAnimationFrame(animationFrame);
-    resizeCanvas();
-    animateBackground();
-});
-
-
 /* CHAT STATE */
 
 const STORAGE_KEY = "securaAI_conversations";
@@ -397,7 +190,7 @@ function showChatScreen(isChat) {
 function showTyping() {
     const typing = document.createElement("div");
     typing.className = "message assistant typing-message";
-    typing.innerHTML = '<div class="message-label">SECURAAI</div><div class="typing-indicator"><span></span><span></span><span></span></div>';
+    typing.innerHTML = '<div class="message-label">SecuraAI</div><div class="typing-indicator"><span></span><span></span><span></span></div>';
     conversation.appendChild(typing);
     conversation.scrollTop = conversation.scrollHeight;
 }
@@ -464,7 +257,7 @@ function renderChatHistory(filter = "") {
         const deleteButton = document.createElement("button");
         deleteButton.className = "delete-chat-button";
         deleteButton.type = "button";
-        deleteButton.textContent = "×";
+        deleteButton.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>';
         deleteButton.title = "Delete conversation";
         deleteButton.setAttribute("aria-label", `Delete ${item.title}`);
 
@@ -589,7 +382,7 @@ function renderAssistantContent(content, text) {
         language.className = "code-language";
 
         const match = code.className.match(/language-(\w+)/);
-        language.textContent = match ? match[1].toUpperCase() : "CODE";
+        language.textContent = match ? match[1] : "Code";
 
         const copyButton = document.createElement("button");
         copyButton.className = "copy-code-button";
@@ -634,7 +427,7 @@ function addMessageToScreen(role, text, messageMode = null) {
 
     const label = document.createElement("div");
     label.className = "message-label";
-    label.textContent = role === "user" ? "YOU" : "SECURAAI";
+    label.textContent = role === "user" ? "You" : "SecuraAI";
 
     const content = document.createElement("div");
     content.className = "message-content";
@@ -644,13 +437,12 @@ function addMessageToScreen(role, text, messageMode = null) {
             const modeLabel = document.createElement("div");
 
             modeLabel.textContent = {
-                study: "STUDY AND LEARN",
-                code: "CODE",
-                web: "SEARCH THE WEB"
+                study: "Study and learn",
+                code: "Code",
+                web: "Search the web"
             }[messageMode] || "";
 
-            modeLabel.style.cssText =
-                "font-size:11px;font-weight:700;letter-spacing:1px;color:#42e6a4;margin-bottom:8px;";
+            modeLabel.className = "mode-label";
 
             if (modeLabel.textContent) {
                 content.appendChild(modeLabel);
@@ -834,7 +626,7 @@ const userMessage = {
 };
 
     if (pendingFile) {
-        userMessage.text = `📎 ${pendingFile.name}\n${messageText}`;
+        userMessage.text = `Attached: ${pendingFile.name}\n${messageText}`;
         if (pendingFile.content) userMessage.context =
             `Attached file "${pendingFile.name}":\n---\n${pendingFile.content}\n---\n\n${messageText}`;
         if (pendingFile.thumb) userMessage.thumb = pendingFile.thumb;
@@ -964,9 +756,9 @@ userInput.addEventListener("keydown", event => {
 });
 
 
-/* SUGGESTION BUTTONS */
+/* PROMPT BUTTONS */
 
-document.querySelectorAll(".suggestion-card").forEach(button => {
+document.querySelectorAll("[data-prompt]").forEach(button => {
     button.addEventListener("click", () => {
         userInput.value = button.dataset.prompt;
 
@@ -1235,7 +1027,7 @@ async function updateModelCard() {
     const status = document.getElementById("model-status");
 
     document.getElementById("model-name").textContent = info.model || "Unknown model";
-    status.textContent = "● " + (labels[info.status] || "Backend offline");
+    status.textContent = labels[info.status] || "Backend offline";
     status.classList.toggle("off", info.status !== "ready");
 }
 
